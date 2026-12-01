@@ -142,6 +142,18 @@ This always stops the faucet if it is running. For the rust-Tendermint GHCR stac
 ./deploy/scripts/docker/local/cluster/cluster-stop.tm-rs.sh
 ```
 
+### Local app + local rust-Tendermint
+
+`compose-all-local.yaml` (project `deploy-local`) runs `eld-app:latest` and `eld-tendermint-rs:latest` built from this checkout and the sibling `../eld-tendermint-rs` checkout. It does not pull those images. Stop any other local cluster first (same container names and host ports). Volumes stay off `deploy` and `deploy-tm-rs`.
+
+```sh
+./deploy/scripts/docker/local/cluster/cluster-build-all-local.sh
+./deploy/scripts/docker/local/cluster/cluster-start-without-history-all-local.sh
+./deploy/scripts/docker/local/cluster/cluster-stop-all-local.sh
+```
+
+`cluster-build-all-local.sh` accepts `--no-cache`. The start script wipes `deploy-local` volumes and runs `eld-tendermint unsafe-reset-all` before `up`. Stop leaves those volumes in place.
+
 ## Ports (host)
 
 | Pair | REST | ABCI | TM P2P | TM RPC |
