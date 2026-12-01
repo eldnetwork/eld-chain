@@ -7,7 +7,7 @@ Local development infrastructure for [`eld-chain`](../README.md): CI scripts, Do
 | Path | Purpose |
 |---|---|
 | [`scripts/ci.sh`](scripts/ci.sh) | Workspace CI gate (fmt, Clippy, build, test, cargo audit, cargo deny, gitleaks) — same as GitHub Actions |
-| [`docker/Dockerfile.app`](docker/Dockerfile.app), [`Dockerfile.eld-base`](docker/Dockerfile.eld-base), [`Dockerfile.tendermint`](docker/Dockerfile.tendermint) | Local image build |
+| [`docker/Dockerfile.app`](docker/Dockerfile.app), [`Dockerfile.eld-base`](docker/Dockerfile.eld-base) | Local `eld-app` image build |
 | [`docker/Dockerfile.release`](docker/Dockerfile.release) | GHCR release image (`linux/amd64`, `linux/arm64`) |
 | [`docker/local/cluster/`](docker/local/cluster/) | Four `eld-app` + four Tendermint pairs. Checked-in config is `nodes/N/{app,tendermint}` |
 | [`docker/remote/cluster/`](docker/remote/cluster/) | Same tree copied to `~/cluster` on EC2. [`compose.ghcr.tm-rs.yaml`](docker/remote/cluster/compose.ghcr.tm-rs.yaml) pulls the GHCR app and rust-Tendermint images |
@@ -30,21 +30,20 @@ Rustc and Clippy warnings are errors. Install [cargo-audit](https://github.com/r
 
 # Local 4-node Docker Compose
 
-Four `eld-app` + four Tendermint pairs on one machine (`docker/local/cluster/compose.yaml`). Images are built locally. That Compose file is the only checked-in copy of app and Tendermint config (`nodes/`).
+Four `eld-app` + four Tendermint pairs on one machine (`docker/local/cluster/compose.yaml`). The app image is built locally. That Compose file is the only checked-in copy of app and Tendermint config (`nodes/`).
 
 ABCI listen ports differ per app (`26658`, `26668`, `26678`, `26688`). Do not collapse those onto one port.
 
 ## Prerequisites
 
 - Docker Compose v2
-- Go (to compile Tendermint)
 - `deploy/.env` (gitignored). Copy the template once:
 
 ```sh
 cp deploy/.env.example deploy/.env
 ```
 
-Set `TENDERMINT_DIR` (path to a Tendermint source tree), `TENDERMINT_VERSION_TAG`, and `NODE_APP_VERSION_TAG` in `.env`. Tags include the OS, for example `macos-0.0.16` and `macos-0.0.41` → images `eld-tendermint:macos-0.0.16` and `eld-app:macos-0.0.41`. Build and compose scripts read that file (override with `DEPLOY_ENV_FILE`).
+Set `TENDERMINT_VERSION_TAG` and `NODE_APP_VERSION_TAG` in `.env`. Tags include the OS, for example `macos-0.0.16` and `macos-0.0.41` → images `eld-tendermint:macos-0.0.16` and `eld-app:macos-0.0.41`. Build and compose scripts read that file (override with `DEPLOY_ENV_FILE`).
 
 ## Secrets (not committed)
 
@@ -59,15 +58,12 @@ Create them locally. They are gitignored.
 ## Images
 
 ```sh
-./deploy/scripts/build-docker-image-tendermint-macos
 ./deploy/scripts/build-docker-image-eld-node
 # Force a full cargo rebuild (no Docker layer cache):
 ./deploy/scripts/build-docker-image-eld-node-no-cache
 ```
 
 The node script is a two-stage flow: `Dockerfile.eld-base` compiles `eld-node` (`eld-base:<NODE_APP_VERSION_TAG>`), then `Dockerfile.app` is `FROM eld_base` and tags `eld-app:<NODE_APP_VERSION_TAG>`. Compose only runs the runtime image; the base image is a build cache, not a compose service.
-
-Tendermint is compiled `GOOS=linux` in `TENDERMINT_DIR` for the Mac’s CPU, then that tree’s `build/tendermint` is wrapped as `eld-tendermint:<TENDERMINT_VERSION_TAG>`.
 
 ## Publish
 

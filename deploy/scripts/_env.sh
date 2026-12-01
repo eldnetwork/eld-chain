@@ -27,15 +27,9 @@ require_env() {
   fi
 }
 
-require_env TENDERMINT_DIR
 require_env TENDERMINT_VERSION_TAG
 require_env NODE_APP_VERSION_TAG
 
-if [[ "$TENDERMINT_DIR" != /* ]]; then
-  TENDERMINT_DIR="$(cd "${REPO_ROOT}/${TENDERMINT_DIR}" && pwd)"
-fi
-
-TENDERMINT_DOCKERFILE="${TENDERMINT_DOCKERFILE:-${DEPLOY_DIR}/docker/Dockerfile.tendermint}"
 ELD_TM_IMAGE="eld-tendermint:${TENDERMINT_VERSION_TAG}"
 ELD_APP_IMAGE="eld-app:${NODE_APP_VERSION_TAG}"
 ELD_BASE_IMAGE="eld-base:${NODE_APP_VERSION_TAG}"
