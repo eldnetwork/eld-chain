@@ -1,5 +1,9 @@
+use crate::app_state::app_state_snapshot::AppStateSnapshot;
+use crate::app_state::{
+    latest_app_state_snapshot_path, latest_app_state_tip_path, AppState, AppStateTip,
+};
 use crate::storage::traits::{CADOStorage, SnapshotChunk, SnapshotMetadata, SnapshotStorage};
-use eld_common::cado::{CADOMetadata, CadoPath, CadoPathKey, CadoType};
+use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
 use eld_common::constants::cado::PATH_PREFIX_SNAPSHOT_METADATA;
 use eld_common::error::EldError;
 use hex;
@@ -157,6 +161,52 @@ impl SnapshotStorage for RocksDBStorage {
             CadoPathKey::Name(&snapshot_metadata_id),
         )?;
         self.system_delete_cado(path, "system")?;
+        Ok(())
+    }
+
+    fn delete_all_persisted_state_keeping_protocol_constants(&self) -> Result<(), EldError> {
+        RocksDBStorage::delete_all_persisted_state_keeping_protocol_constants(self)
+    }
+
+    fn persist_restored_app_state(&self, restored: &AppState) -> Result<(), EldError> {
+        let tip = AppStateTip {
+            block_height: restored.envelope.block_height,
+            cado_root_hash: restored.envelope.state_trie.root_hash(),
+            app_hash: restored.app_hash().bytes()?,
+        };
+        let tip_cado = CadoBody::immutable(
+            bincode::serialize(&tip).map_err(|err| EldError::StorageError {
+                operation: "serialize_app_state_tip".to_string(),
+                details: err.to_string(),
+            })?,
+            CADOMetadata::new(CadoType::AppStateTip, "system"),
+        );
+        let snapshot_cado = AppStateSnapshot::new(restored)?.to_cado()?;
+
+        let tx = self.begin_transaction();
+
+        for (path_bytes, body) in restored.envelope.committed_cado_cache.iter() {
+            let path_str =
+                std::str::from_utf8(&path_bytes).map_err(|err| EldError::ValidationError {
+                    field: "cado_path".to_string(),
+                    value: format!("{} bytes", path_bytes.len()),
+                    details: format!("restored CADO path is not UTF-8: {err}"),
+                })?;
+            let path = CadoPath::parse(path_str)?;
+            self.put_cado_type_with_tx(path, body, &tx)?;
+        }
+
+        self.put_cado_type_with_tx(latest_app_state_tip_path().clone(), tip_cado, &tx)?;
+        self.put_cado_type_with_tx(
+            latest_app_state_snapshot_path().clone(),
+            snapshot_cado,
+            &tx,
+        )?;
+
+        tx.commit().map_err(|err| EldError::StorageError {
+            operation: "commit_restore_app_state".to_string(),
+            details: err.to_string(),
+        })?;
         Ok(())
     }
 }

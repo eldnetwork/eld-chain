@@ -1,26 +1,155 @@
-use crate::storage::traits::{SnapshotChunk, SnapshotStorage};
+use crate::abci_interface::chain_tip::ChainTip;
+use crate::app_state::frontier_snapshot::{self, FrontierSnapshotStore};
+use crate::app_state::AppState;
+use crate::storage::traits::{ConsensusConnectionStorage, SnapshotChunk};
 use abci::{async_api::Snapshot, async_trait, types::*};
 use eld_common::error::EldError;
 use sha2::{Digest, Sha256};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use tracing::{error, info, warn};
 
 use super::SnapshotManager;
 
 pub struct SnapshotConnection<S>
 where
-    S: SnapshotStorage + Send + Sync + 'static,
+    S: ConsensusConnectionStorage,
 {
     manager: Arc<SnapshotManager<S>>,
+    committed_state: Arc<Mutex<AppState>>,
+    current_state: Arc<Mutex<Option<AppState>>>,
+    chain_tip: Arc<ChainTip>,
+    storage: Arc<S>,
+    frontier_snapshot_store: FrontierSnapshotStore,
+}
+
+/// Construction inputs for [`SnapshotConnection::new`].
+pub struct SnapshotConnectionNewContext<S>
+where
+    S: ConsensusConnectionStorage,
+{
+    pub manager: Arc<SnapshotManager<S>>,
+    pub committed_state: Arc<Mutex<AppState>>,
+    pub current_state: Arc<Mutex<Option<AppState>>>,
+    pub chain_tip: Arc<ChainTip>,
+    pub storage: Arc<S>,
+    pub frontier_snapshot_store: FrontierSnapshotStore,
 }
 
 impl<S> SnapshotConnection<S>
 where
-    S: SnapshotStorage + Send + Sync + 'static,
+    S: ConsensusConnectionStorage,
 {
-    pub fn new(manager: Arc<SnapshotManager<S>>) -> Self {
-        Self { manager }
+    pub fn new(ctx: SnapshotConnectionNewContext<S>) -> Self {
+        Self {
+            manager: ctx.manager,
+            committed_state: ctx.committed_state,
+            current_state: ctx.current_state,
+            chain_tip: ctx.chain_tip,
+            storage: ctx.storage,
+            frontier_snapshot_store: ctx.frontier_snapshot_store,
+        }
+    }
+
+    fn restore_failure(log: impl Into<String>) -> ResponseRestoreAppState {
+        ResponseRestoreAppState {
+            code: 1,
+            log: log.into(),
+            app_hash: Vec::new(),
+        }
+    }
+
+    /// Wipes every RocksDB key, then rewrites protocol constants.
+    fn delete_old_persisted_state(&self) -> Result<(), EldError> {
+        self.storage
+            .delete_all_persisted_state_keeping_protocol_constants()
+    }
+
+    /// Writes tip, epoch snapshot, and restored CADOs. Call after [`Self::delete_old_persisted_state`].
+    fn persist_restored_state(&self, restored: &AppState) -> Result<(), EldError> {
+        self.storage.persist_restored_app_state(restored)
+    }
+
+    fn apply_restore(&self, request: RequestRestoreAppState) -> Result<[u8; 32], EldError> {
+        if request.appstate.is_empty() {
+            return Err(EldError::ValidationError {
+                field: "appstate".to_string(),
+                value: "empty".to_string(),
+                details: "RestoreAppState appstate bytes are required".to_string(),
+            });
+        }
+        let request_app_hash = <[u8; 32]>::try_from(request.app_hash.as_slice()).map_err(|_| {
+            EldError::ValidationError {
+                field: "app_hash".to_string(),
+                value: format!("{} bytes", request.app_hash.len()),
+                details: "RestoreAppState app_hash must be 32 bytes".to_string(),
+            }
+        })?;
+
+        let restored = frontier_snapshot::app_state_from_compressed(&request.appstate)?;
+        let restored_hash = restored.app_hash().bytes()?;
+
+        if restored.envelope.block_height != request.height {
+            return Err(EldError::ValidationError {
+                field: "height".to_string(),
+                value: restored.envelope.block_height.to_string(),
+                details: format!(
+                    "snapshot height {} does not match request height {}",
+                    restored.envelope.block_height, request.height
+                ),
+            });
+        }
+        if restored_hash != request_app_hash {
+            return Err(EldError::ValidationError {
+                field: "app_hash".to_string(),
+                value: hex::encode(restored_hash),
+                details: format!(
+                    "snapshot app_hash 0x{} does not match request 0x{}",
+                    hex::encode(restored_hash),
+                    hex::encode(request_app_hash)
+                ),
+            });
+        }
+        if !request.chain_id.is_empty() && restored.chain_id != request.chain_id {
+            return Err(EldError::ValidationError {
+                field: "chain_id".to_string(),
+                value: restored.chain_id.clone(),
+                details: format!(
+                    "snapshot chain_id {} does not match request {}",
+                    restored.chain_id, request.chain_id
+                ),
+            });
+        }
+
+        let mut committed = self
+            .committed_state
+            .lock()
+            .map_err(|err| EldError::StorageError {
+                operation: "lock_committed_state".to_string(),
+                details: err.to_string(),
+            })?;
+        let mut current = self
+            .current_state
+            .lock()
+            .map_err(|err| EldError::StorageError {
+                operation: "lock_current_state".to_string(),
+                details: err.to_string(),
+            })?;
+
+        self.delete_old_persisted_state()?;
+        self.persist_restored_state(&restored)?;
+
+        *committed = restored.clone();
+        *current = None;
+        self.chain_tip.update_from_app_state(&restored);
+        self.frontier_snapshot_store.clear();
+
+        info!(
+            height = restored.envelope.block_height,
+            app_hash = %hex::encode(restored_hash),
+            "RestoreAppState applied"
+        );
+        Ok(restored_hash)
     }
 
     /// Check if there's enough capacity to store a snapshot of the given size
@@ -296,7 +425,7 @@ fn log_error(message: String) {
 #[async_trait]
 impl<S> Snapshot for SnapshotConnection<S>
 where
-    S: SnapshotStorage + Send + Sync + 'static,
+    S: ConsensusConnectionStorage,
 {
     async fn list_snapshots(&self, _request: RequestListSnapshots) -> ResponseListSnapshots {
         match self.manager.list_snapshots(100).await {
@@ -453,6 +582,20 @@ where
             result: ApplySnapshotChunkResult::Accept.into(),
             refetch_chunks: vec![],
             reject_senders: vec![],
+        }
+    }
+
+    async fn restore_app_state(&self, request: RequestRestoreAppState) -> ResponseRestoreAppState {
+        match self.apply_restore(request) {
+            Ok(app_hash) => ResponseRestoreAppState {
+                code: 0,
+                log: "ok".to_string(),
+                app_hash: app_hash.to_vec(),
+            },
+            Err(err) => {
+                error!(error = %err, "RestoreAppState failed");
+                Self::restore_failure(err.to_string())
+            }
         }
     }
 }

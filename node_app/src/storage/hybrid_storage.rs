@@ -313,6 +313,18 @@ impl SnapshotStorage for HybridStorage {
     fn delete_snapshot_metadata(&self, height: i64) -> Result<(), EldError> {
         self.rocks_db.delete_snapshot_metadata(height)
     }
+
+    fn delete_all_persisted_state_keeping_protocol_constants(&self) -> Result<(), EldError> {
+        self.rocks_db
+            .delete_all_persisted_state_keeping_protocol_constants()
+    }
+
+    fn persist_restored_app_state(
+        &self,
+        restored: &crate::app_state::AppState,
+    ) -> Result<(), EldError> {
+        self.rocks_db.persist_restored_app_state(restored)
+    }
 }
 
 impl CADOStorage for HybridStorage {

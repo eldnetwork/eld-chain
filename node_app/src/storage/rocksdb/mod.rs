@@ -114,6 +114,58 @@ impl RocksDBStorage {
         }
     }
 
+    /// Deletes every key in every column family, then rewrites protocol constants.
+    pub fn delete_all_persisted_state_keeping_protocol_constants(&self) -> Result<(), EldError> {
+        let default_cf = self.cf_handle("default")?;
+        let protocol_bytes = self
+            .db
+            .get_cf(default_cf, PROTOCOL_CONSTANTS_KEY)
+            .map_err(|e| EldError::StorageError {
+                operation: "read_protocol_constants_before_wipe".to_string(),
+                details: e.to_string(),
+            })?
+            .ok_or_else(|| EldError::InitializationError {
+                component: "protocol_constants".into(),
+                details: "protocol constants are missing; cannot wipe and rewrite them".into(),
+            })?;
+
+        let tx = self.db.transaction();
+        for &cf_name in column_families::ELD_CF_NAMES_FOR_ADMIN_STATS {
+            let cf = self.cf_handle(cf_name)?;
+            let keys: Vec<Vec<u8>> = self
+                .db
+                .iterator_cf(cf, rocksdb::IteratorMode::Start)
+                .map(|item| {
+                    item.map(|(key, _)| key.to_vec())
+                        .map_err(|e| EldError::StorageError {
+                            operation: "iterate_cf_for_wipe".to_string(),
+                            details: format!("Failed iterating column family '{cf_name}': {e}"),
+                        })
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+
+            for key in keys {
+                tx.delete_cf(cf, &key).map_err(|e| EldError::StorageError {
+                    operation: "delete_cf_key_for_wipe".to_string(),
+                    details: format!("Failed deleting key in column family '{cf_name}': {e}"),
+                })?;
+            }
+        }
+
+        tx.put_cf(default_cf, PROTOCOL_CONSTANTS_KEY, &protocol_bytes)
+            .map_err(|e| EldError::StorageError {
+                operation: "rewrite_protocol_constants_after_wipe".to_string(),
+                details: e.to_string(),
+            })?;
+        tx.commit().map_err(|e| EldError::StorageError {
+            operation: "commit_wipe_persisted_state".to_string(),
+            details: e.to_string(),
+        })?;
+
+        info!("Wiped all RocksDB keys and rewrote protocol constants");
+        Ok(())
+    }
+
     pub fn begin_transaction(&self) -> Transaction<'_, TransactionDB> {
         self.db.transaction()
     }
