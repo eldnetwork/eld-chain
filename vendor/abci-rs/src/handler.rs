@@ -186,6 +186,9 @@ pub async fn handle_snapshot_request<S: Snapshot>(
         RequestValue::ApplySnapshotChunk(request) => {
             ResponseValue::ApplySnapshotChunk(snapshot.apply_snapshot_chunk(request).await)
         }
+        RequestValue::RestoreAppState(request) => {
+            ResponseValue::RestoreAppState(snapshot.restore_app_state(request).await)
+        }
         _ => ResponseValue::Exception(ResponseException {
             error: "Non-snapshot request on snapshot connection".to_string(),
         }),

@@ -231,6 +231,17 @@ pub trait Snapshot {
         Default::default()
     }
 
+    /// Install compressed app state from a summary during restore.
+    ///
+    /// Default returns code 1 until the app implements wipe + apply.
+    fn restore_app_state(&self, _request: RequestRestoreAppState) -> ResponseRestoreAppState {
+        ResponseRestoreAppState {
+            code: 1,
+            log: "restore_app_state not implemented".to_string(),
+            app_hash: Vec::new(),
+        }
+    }
+
     /// Signals that messages queued on the client should be flushed to the server.
     fn flush(&self, _flush_request: RequestFlush) -> ResponseFlush {
         Default::default()

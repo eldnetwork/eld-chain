@@ -7,7 +7,7 @@
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Request {
-    #[prost(oneof="request::Value", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16")]
+    #[prost(oneof="request::Value", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17")]
     pub value: ::core::option::Option<request::Value>,
 }
 /// Nested message and enum types in `Request`.
@@ -46,6 +46,8 @@ pub mod request {
         ApplySnapshotChunk(super::RequestApplySnapshotChunk),
         #[prost(message, tag="16")]
         Content(super::RequestContent),
+        #[prost(message, tag="17")]
+        RestoreAppState(super::RequestRestoreAppState),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -174,12 +176,25 @@ pub struct RequestContent {
     #[prost(bytes="vec", tag="2")]
     pub message: ::prost::alloc::vec::Vec<u8>,
 }
+/// Install compressed app state from a summary body during restore.
+/// `appstate` is SummaryBody.state_snapshot (zstd AppStateSnapshot).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RequestRestoreAppState {
+    #[prost(int64, tag="1")]
+    pub height: i64,
+    #[prost(bytes="vec", tag="2")]
+    pub app_hash: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes="vec", tag="3")]
+    pub appstate: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="4")]
+    pub chain_id: ::prost::alloc::string::String,
+}
 //----------------------------------------
 // Response types
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Response {
-    #[prost(oneof="response::Value", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17")]
+    #[prost(oneof="response::Value", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18")]
     pub value: ::core::option::Option<response::Value>,
 }
 /// Nested message and enum types in `Response`.
@@ -220,6 +235,8 @@ pub mod response {
         ApplySnapshotChunk(super::ResponseApplySnapshotChunk),
         #[prost(message, tag="17")]
         Content(super::ResponseContent),
+        #[prost(message, tag="18")]
+        RestoreAppState(super::ResponseRestoreAppState),
     }
 }
 /// nondeterministic
@@ -234,6 +251,17 @@ pub struct ResponseException {
 pub struct ResponseContent {
     #[prost(bytes="vec", tag="1")]
     pub message: ::prost::alloc::vec::Vec<u8>,
+}
+/// Reply to `RequestRestoreAppState`. `code` 0 means success.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResponseRestoreAppState {
+    #[prost(uint32, tag="1")]
+    pub code: u32,
+    /// nondeterministic
+    #[prost(string, tag="2")]
+    pub log: ::prost::alloc::string::String,
+    #[prost(bytes="vec", tag="3")]
+    pub app_hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ResponseEcho {

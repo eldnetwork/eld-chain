@@ -356,6 +356,29 @@ pub trait Snapshot: Send + Sync {
         Default::default()
     }
 
+    /// Install compressed app state from a summary during restore.
+    ///
+    /// Default returns code 1 until the app implements wipe + apply.
+    ///
+    /// # Equivalent to
+    ///
+    /// ```rust,ignore
+    /// async fn restore_app_state(
+    ///     &self,
+    ///     request: RequestRestoreAppState,
+    /// ) -> ResponseRestoreAppState
+    /// ```
+    async fn restore_app_state(
+        &self,
+        _request: RequestRestoreAppState,
+    ) -> ResponseRestoreAppState {
+        ResponseRestoreAppState {
+            code: 1,
+            log: "restore_app_state not implemented".to_string(),
+            app_hash: Vec::new(),
+        }
+    }
+
     /// Signals that messages queued on the client should be flushed to the server.
     ///
     /// # Equivalent to
