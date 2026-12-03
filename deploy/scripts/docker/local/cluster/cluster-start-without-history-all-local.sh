@@ -10,7 +10,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=deploy/scripts/_env.sh
 source "${SCRIPT_DIR}/../../../_env.sh"
 require_env ELD_SNAPSHOT_QUERY_TOKEN
-require_env ELD_TM_FORCE_RESTORE
 COMPOSE_FILE="$DEPLOY_DIR/docker/local/cluster/compose-all-local.yaml"
 
 if [[ -n "${1:-}" ]]; then
