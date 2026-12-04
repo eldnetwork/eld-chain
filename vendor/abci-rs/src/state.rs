@@ -21,6 +21,19 @@ impl ConsensusStateValidator {
         }
     }
 
+    /// After a successful `RestoreAppState`, align the BeginBlock gate with the
+    /// restored tip (same shape as a first `Info` at that height).
+    pub fn on_restore_app_state(&mut self, height: i64, app_hash: Vec<u8>) {
+        if height == 0 {
+            self.state = ConsensusState::NotInitialized;
+        } else {
+            self.state = ConsensusState::WaitingForBlock {
+                block_height: height + 1,
+                app_hash,
+            };
+        }
+    }
+
     pub fn on_init_chain_request(&mut self) -> Result<(), String> {
         if self.state != ConsensusState::NotInitialized {
             return Err("Received `InitChain` call when chain is already initialized".to_string());
@@ -204,5 +217,53 @@ impl BlockExecutionState {
         } else {
             Err(format!("{:?} cannot be called after {:?}", next, self))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn info_at(height: i64, app_hash: Vec<u8>) -> ResponseInfo {
+        ResponseInfo {
+            last_block_height: height,
+            last_block_app_hash: app_hash,
+            ..Default::default()
+        }
+    }
+
+    fn begin_at(height: i64, app_hash: Vec<u8>) -> RequestBeginBlock {
+        RequestBeginBlock {
+            header: Some(Header {
+                height,
+                app_hash,
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn restore_overwrites_info_waiting_for_block() {
+        let mut validator = ConsensusStateValidator::default();
+        validator.on_info_response(&info_at(105, vec![0x11]));
+        validator.on_restore_app_state(100, vec![0x22]);
+
+        let err = validator
+            .on_begin_block_request(&begin_at(106, vec![0x11]))
+            .unwrap_err();
+        assert!(err.contains("Expected height 101"));
+
+        assert!(validator
+            .on_begin_block_request(&begin_at(101, vec![0x22]))
+            .is_ok());
+    }
+
+    #[test]
+    fn restore_to_height_zero_allows_init_chain() {
+        let mut validator = ConsensusStateValidator::default();
+        validator.on_info_response(&info_at(5, vec![0x01]));
+        validator.on_restore_app_state(0, Vec::new());
+        assert!(validator.on_init_chain_request().is_ok());
     }
 }

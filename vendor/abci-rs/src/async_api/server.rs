@@ -280,6 +280,7 @@ where
                 stream_writer,
                 peer_addr,
                 self.snapshot.clone(),
+                self.validator.clone(),
             ),
         }
     }
@@ -320,7 +321,12 @@ where
                         handle_content_request(self.content.as_ref(), request_value).await
                     }
                     ConnectionType::Snapshot => {
-                        handle_snapshot_request(self.snapshot.as_ref(), request_value).await
+                        handle_snapshot_request(
+                            self.snapshot.as_ref(),
+                            self.validator.clone(),
+                            request_value,
+                        )
+                        .await
                     }
                 };
 

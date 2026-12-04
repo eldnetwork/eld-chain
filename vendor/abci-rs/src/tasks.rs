@@ -344,6 +344,7 @@ pub fn spawn_snapshot_task<R, W, S>(
     stream_writer: StreamWriter<W>,
     peer_addr: String,
     snapshot: Arc<S>,
+    validator: Arc<Mutex<ConsensusStateValidator>>,
 ) where
     R: Read + Unpin + Send + 'static,
     W: Write + Unpin + Send + 'static,
@@ -352,7 +353,14 @@ pub fn spawn_snapshot_task<R, W, S>(
     info!(message = "Spawning snapshot task");
 
     spawn!(async move {
-        snapshot_task(stream_reader, stream_writer, peer_addr, snapshot.as_ref()).await
+        snapshot_task(
+            stream_reader,
+            stream_writer,
+            peer_addr,
+            snapshot.as_ref(),
+            validator,
+        )
+        .await
     });
 }
 
@@ -362,6 +370,7 @@ async fn snapshot_task<R, W, S>(
     mut stream_writer: StreamWriter<W>,
     peer_addr: String,
     snapshot: &S,
+    validator: Arc<Mutex<ConsensusStateValidator>>,
 ) where
     R: Read + Unpin,
     W: Write + Unpin,
@@ -378,7 +387,9 @@ async fn snapshot_task<R, W, S>(
                         debug!(message = "Received empty value in request", ?request);
                         Response::default()
                     }
-                    Some(request_value) => handle_snapshot_request(snapshot, request_value).await,
+                    Some(request_value) => {
+                        handle_snapshot_request(snapshot, validator.clone(), request_value).await
+                    }
                 };
 
                 if let Err(err) = stream_writer.write(response).await {

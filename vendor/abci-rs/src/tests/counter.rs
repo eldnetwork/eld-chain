@@ -148,10 +148,32 @@ impl Info for InfoConnection {
     }
 }
 
-pub struct SnapshotConnection;
+pub struct SnapshotConnection {
+    state: Arc<Mutex<CounterState>>,
+}
+
+impl SnapshotConnection {
+    pub fn new(state: Arc<Mutex<CounterState>>) -> Self {
+        Self { state }
+    }
+}
 
 #[async_trait]
-impl Snapshot for SnapshotConnection {}
+impl Snapshot for SnapshotConnection {
+    async fn restore_app_state(
+        &self,
+        request: RequestRestoreAppState,
+    ) -> ResponseRestoreAppState {
+        let mut state = self.state.lock().await;
+        state.block_height = request.height;
+        state.app_hash = request.app_hash.clone();
+        ResponseRestoreAppState {
+            code: 0,
+            log: String::new(),
+            app_hash: request.app_hash,
+        }
+    }
+}
 
 fn parse_bytes_to_counter(bytes: &[u8]) -> Result<u64, ()> {
     if bytes.len() != 8 {
@@ -172,8 +194,8 @@ pub fn server(
 
     let consensus = ConsensusConnection::new(committed_state.clone(), current_state);
     let mempool = MempoolConnection;
-    let info = InfoConnection::new(committed_state);
-    let snapshot = SnapshotConnection;
+    let info = InfoConnection::new(committed_state.clone());
+    let snapshot = SnapshotConnection::new(committed_state);
     let content = ContentConnection;
 
     Server::new(consensus, mempool, info, snapshot, content)
@@ -193,14 +215,14 @@ pub fn server_with_state(
 
     let consensus = ConsensusConnection::new(committed_state.clone(), current_state);
     let mempool = MempoolConnection;
-    let info = InfoConnection::new(committed_state);
-    let snapshot = SnapshotConnection;
+    let info = InfoConnection::new(committed_state.clone());
+    let snapshot = SnapshotConnection::new(committed_state);
     let content = ContentConnection;
 
     Server::new(consensus, mempool, info, snapshot, content)
 }
 
-struct ContentConnection;
+pub struct ContentConnection;
 
 #[async_trait]
 impl Content for ContentConnection {
