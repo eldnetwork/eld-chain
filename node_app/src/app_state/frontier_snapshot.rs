@@ -394,6 +394,115 @@ fn active_capacity_from_proto(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ed25519_dalek::SigningKey;
+    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
+    use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
+
+    /// App state shaped like production at a frontier: CADOs, validators, and
+    /// every envelope field that `calculate_app_hash` includes.
+    fn hashed_frontier_app_state() -> AppState {
+        let mut state = AppState::default();
+        state.chain_id = "eld-testnet-tempelhof".to_string();
+        state.envelope.init_empty_trie();
+        state.envelope.block_height = 40;
+        state.envelope.current_epoch = 2;
+        state.envelope.frontier = 40;
+
+        let account_path = CadoPath::parse(&format!(
+            "{}{}",
+            PATH_PREFIX_ACCOUNT, "0x1234567890123456789012345678901234567890"
+        ))
+        .expect("account path");
+        let account_cado = CadoBody::mutable_new(
+            vec![1, 2, 3, 4],
+            CADOMetadata::new(
+                CadoType::Account,
+                "0x1234567890123456789012345678901234567890",
+            ),
+        );
+        let account_hash = account_cado.content_hash();
+        state
+            .envelope
+            .committed_cado_cache
+            .insert(account_path.as_str().as_bytes(), account_cado);
+        state
+            .envelope
+            .state_trie
+            .insert(account_path.as_str().as_bytes(), &account_hash);
+
+        let validator = ValidatorInfo {
+            address: Address::parse_hex_str("0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+                .expect("address"),
+            stake: Coin::new(1_000).expect("stake"),
+            public_key: vec![0x11; 32],
+        };
+        state.envelope.validators = vec![validator.clone()];
+        state.envelope.active_validators = vec![validator];
+
+        let capacity_provider = CapacityValidatorInfo {
+            address: Address::parse_hex_str("0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+                .expect("address"),
+            stake: Coin::new(500).expect("capacity stake"),
+            public_key: PublicKey::from(SigningKey::from_bytes(&[0x44; 32]).verifying_key()),
+            storage_capacity: 1_024 * 1_024,
+            merkle_root: Some([0x22; 32]),
+            seed: Some([0x33; 32]),
+            chunk_count: Some(16),
+            registered_at: Some(39),
+            last_merkle_root_update: Some(40),
+            registered_block: 30,
+            registration_duration: 100,
+            node_id: NodeId::from_slice(&[0x11; 20]).expect("node id"),
+        };
+        state.envelope.capacity_validators = vec![capacity_provider];
+        state.envelope.active_capacity_validator = Some(ActiveCapacityValidator {
+            validator_address: Address::parse_hex_str("0xcccccccccccccccccccccccccccccccccccccccc")
+                .expect("address"),
+            epoch: 2,
+            challenged_providers: vec![Address::parse_hex_str(
+                "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            )
+            .expect("address")],
+            subscribed_topics: vec!["capacity.proof".to_string()],
+        });
+        state.envelope.failed_proof_counts.insert(
+            Address::parse_hex_str("0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+                .expect("address"),
+            3,
+        );
+
+        // Same as EndBlock: hash the envelope, then store it.
+        let app_hash = state.envelope.calculate_app_hash();
+        state.set_app_hash(app_hash);
+        state
+    }
+
+    /// Summary body is zstd(AppStateSnapshot). After restore, recalculating the
+    /// envelope hash must match the original — not only the embedded app_hash field.
+    #[test]
+    fn summary_body_round_trip_preserves_calculate_app_hash() {
+        let original = hashed_frontier_app_state();
+        let original_hash = original.envelope.calculate_app_hash();
+        assert_eq!(
+            original.app_hash().bytes().expect("stored"),
+            original_hash,
+            "fixture must store the same hash EndBlock would"
+        );
+
+        let compressed = compress(&encode(&original).expect("encode")).expect("compress");
+        let restored = app_state_from_compressed(&compressed).expect("restore");
+
+        assert_eq!(
+            restored.app_hash().bytes().expect("stored restored"),
+            original_hash,
+            "embedded app_hash field must match summary header"
+        );
+        assert_eq!(
+            restored.envelope.calculate_app_hash(),
+            original_hash,
+            "recomputed hash over restored envelope data must match original"
+        );
+    }
 
     #[test]
     fn insert_and_get_round_trip() {
