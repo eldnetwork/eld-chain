@@ -197,11 +197,7 @@ impl SnapshotStorage for RocksDBStorage {
         }
 
         self.put_cado_type_with_tx(latest_app_state_tip_path().clone(), tip_cado, &tx)?;
-        self.put_cado_type_with_tx(
-            latest_app_state_snapshot_path().clone(),
-            snapshot_cado,
-            &tx,
-        )?;
+        self.put_cado_type_with_tx(latest_app_state_snapshot_path().clone(), snapshot_cado, &tx)?;
 
         tx.commit().map_err(|err| EldError::StorageError {
             operation: "commit_restore_app_state".to_string(),

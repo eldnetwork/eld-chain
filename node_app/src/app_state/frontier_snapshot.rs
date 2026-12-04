@@ -14,7 +14,8 @@ use eld_common::node_id::NodeId;
 use eld_common::public_key::PublicKey;
 use eld_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo, ValidatorInfo};
 use eld_tendermint_proto::types::{
-    AppActiveCapacityValidator, AppCapacityValidator, AppNamespace, AppStateRecord, AppValidator,
+    AppActiveCapacityValidator, AppCapacityValidator, AppFailedProofCount, AppNamespace,
+    AppStateRecord, AppValidator,
 };
 use prost::Message;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -113,6 +114,14 @@ pub fn encode(state: &AppState) -> Result<Vec<u8>, EldError> {
             .active_capacity_validator
             .as_ref()
             .map(active_capacity_to_proto),
+        failed_proof_counts: envelope
+            .failed_proof_counts
+            .iter()
+            .map(|(address, count)| AppFailedProofCount {
+                address: address.as_bytes().to_vec(),
+                count: *count,
+            })
+            .collect(),
     };
     Ok(message.encode_to_vec())
 }
@@ -213,6 +222,12 @@ pub fn app_state_from_proto(
         .as_ref()
         .map(active_capacity_from_proto)
         .transpose()?;
+    let mut failed_proof_counts = BTreeMap::new();
+    for entry in &message.failed_proof_counts {
+        let address = address_from_bytes(&entry.address, "failed_proof_counts.address")?;
+        failed_proof_counts.insert(address, entry.count);
+    }
+    state.envelope.failed_proof_counts = failed_proof_counts;
 
     state.envelope.rebuild_state_trie_from_cache();
     let rebuilt_root = state.envelope.state_trie.root_hash();
@@ -290,6 +305,7 @@ fn capacity_validator_to_proto(validator: &CapacityValidatorInfo) -> AppCapacity
         last_merkle_root_update: validator.last_merkle_root_update,
         registered_block: validator.registered_block,
         registration_duration: validator.registration_duration,
+        node_id: validator.node_id.as_bytes().to_vec(),
     }
 }
 
@@ -368,8 +384,7 @@ fn capacity_validator_from_proto(
         last_merkle_root_update: validator.last_merkle_root_update,
         registered_block: validator.registered_block,
         registration_duration: validator.registration_duration,
-        // Proto snapshot omits node_id; restore uses a zero id until refreshed on-chain.
-        node_id: NodeId::from_slice(&[0u8; NodeId::LEN])?,
+        node_id: NodeId::from_slice(&validator.node_id)?,
     })
 }
 
@@ -466,8 +481,7 @@ mod tests {
             subscribed_topics: vec!["capacity.proof".to_string()],
         });
         state.envelope.failed_proof_counts.insert(
-            Address::parse_hex_str("0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
-                .expect("address"),
+            Address::parse_hex_str("0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").expect("address"),
             3,
         );
 
@@ -496,6 +510,46 @@ mod tests {
             restored.app_hash().bytes().expect("stored restored"),
             original_hash,
             "embedded app_hash field must match summary header"
+        );
+        assert_eq!(
+            restored.envelope.block_height,
+            original.envelope.block_height
+        );
+        assert_eq!(
+            restored.envelope.current_epoch,
+            original.envelope.current_epoch
+        );
+        assert_eq!(restored.envelope.frontier, original.envelope.frontier);
+        assert_eq!(
+            restored.envelope.state_trie.root_hash(),
+            original.envelope.state_trie.root_hash()
+        );
+        assert_eq!(
+            restored.envelope.validators.len(),
+            original.envelope.validators.len()
+        );
+        assert_eq!(
+            restored.envelope.active_validators.len(),
+            original.envelope.active_validators.len()
+        );
+        assert_eq!(
+            restored
+                .envelope
+                .capacity_validators
+                .iter()
+                .map(|v| v.node_id)
+                .collect::<Vec<_>>(),
+            original
+                .envelope
+                .capacity_validators
+                .iter()
+                .map(|v| v.node_id)
+                .collect::<Vec<_>>(),
+            "capacity_validators.node_id must round-trip"
+        );
+        assert_eq!(
+            restored.envelope.failed_proof_counts, original.envelope.failed_proof_counts,
+            "failed_proof_counts must round-trip"
         );
         assert_eq!(
             restored.envelope.calculate_app_hash(),
