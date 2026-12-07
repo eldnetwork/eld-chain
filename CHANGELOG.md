@@ -34,8 +34,8 @@ Crates are unpublished (`publish = false`).
 - `eld-cli` no longer reads `config/consensus_config.json`. Fees used when signing are the built-in defaults. `chain_id` lives in `eld-cli-config.json`.
 - `eld-cli` stores config and wallets in the user directories (XDG on Linux, `~/Library/Application Support/eld` on macOS). `--home` is gone. `--cli-config` and `--wallets` still override those paths.
 - `eld-analytics` allows any browser origin (`Access-Control-Allow-Origin: *`).
-- `eld-cli` is version `0.0.4`. `eld-faucet` is version `0.0.3`. `eld-node` is version `0.0.39`. `eld-analytics` is version `0.0.9`. The other crates stay `0.0.1`.
-- Node app GHCR images publish from git tags `eld-app-v*.*.*` (for example `eld-app-v0.0.39`).
+- `eld-cli` is version `0.0.4`. `eld-faucet` is version `0.0.3`. `eld-node` is version `0.0.40`. `eld-analytics` is version `0.0.9`. The other crates stay `0.0.1`.
+- Node app GHCR images publish from git tags `eld-app-v*.*.*` (for example `eld-app-v0.0.40`).
 - `Coin` no longer implements SCALE. Amounts stay on serde (JSON decimal strings and bincode). `eld-common` warns on missing docs for `Address`, `Tx`, `Wallet`, the typed IDs, and `EldError`.
 
 ### Fixed
