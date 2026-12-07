@@ -22,8 +22,8 @@ async-trait = "0.1.77"
 axum = { version = "0.8.1", features = ["ws"] }
 eld_common = { path = "../common", version = "0.0.1", package = "eld-common" }
 eld_client = { path = "../client", version = "0.0.1", package = "eld-client" }
-# Sibling of this repo. CI checks out v0.34.24-eld-tm-rs.16 (0.0.16)
-# (d0df22b8f1603e8584920a17be7810ecd8a4c9cb) there.
+# Sibling of this repo. CI checks out v0.34.24-eld-tm-rs.22 (0.0.22)
+# (65705612c418576966b19c1758c13d729857cdb3) there.
 eld-tendermint-proto = { path = "../../eld-tendermint-rs/crates/proto", version = "0.0.1" }
 base64.workspace = true
 bincode.workspace = true
