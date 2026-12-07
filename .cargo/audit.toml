@@ -1,15 +1,22 @@
 # Ignored advisories pinned by tendermint 0.40 / Rust 1.88 faucet pins.
+# RUSTSEC-2024-0436: paste 1.0 is unmaintained; still pulled by proc-macro crates.
+# RUSTSEC-2025-0134: rustls-pemfile 1.0 is unmaintained; pinned by older rustls stacks.
+# RUSTSEC-2025-0141: bincode 1.3 is unmaintained; still used for local serialization.
 # RUSTSEC-2026-0346 / 0349: rustls 0.21 via tendermint-rpc 0.40 → reqwest 0.11.
 # RUSTSEC-2026-0382: rustls-webpki 0.101 cannot move; 0.103 is bumped in Cargo.lock.
 # RUSTSEC-2026-0446 / 0448 / 0455 / 0552 / 0553 / 0554: actix-http 3.19 pinned (3.20+ needs Rust 1.89).
 # RUSTSEC-2026-0447: actix-web 4.17 is the newest 4.x that builds on Rust 1.88.
 # RUSTSEC-2026-0459: libsqlite3-sys 0.30.1 is pinned by rusqlite 0.32.
+# RUSTSEC-2026-0543: chrono 0.4 is unmaintained; still pulled by Tendermint/RPC deps.
 # RUSTSEC-2026-0544: libz-sys 1.1.31 via rocksdb; fix is libz-sys >= 1.1.33.
 # RUSTSEC-2026-0592: url 2.5.8; fix is url >= 2.5.9.
 # RUSTSEC-2026-0594: cookie 0.16 via actix-web 4.17; fix is cookie >= 0.18.3.
 # RUSTSEC-2026-0620: curve25519-dalek 4.1.3 AVX-512 only; 5.1+ needs ed25519-dalek bump.
 [advisories]
 ignore = [
+    "RUSTSEC-2024-0436",
+    "RUSTSEC-2025-0134",
+    "RUSTSEC-2025-0141",
     "RUSTSEC-2026-0098",
     "RUSTSEC-2026-0099",
     "RUSTSEC-2026-0104",
@@ -22,6 +29,7 @@ ignore = [
     "RUSTSEC-2026-0448",
     "RUSTSEC-2026-0455",
     "RUSTSEC-2026-0459",
+    "RUSTSEC-2026-0543",
     "RUSTSEC-2026-0544",
     "RUSTSEC-2026-0552",
     "RUSTSEC-2026-0553",
