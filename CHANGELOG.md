@@ -27,6 +27,8 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
+- Bump `serde_json` to `1.0.157` for RustSec advisories on `1.0.151`.
 - `eld-faucet` signs with the built-in fee schedule. It reads `config/faucet_config.json` for `node_host` and `chain_id`, binds `0.0.0.0:8080`, uses Tendermint port `26657`, and serves `/health` and `/faucet/request`.
 - `eld-cli faucet` is a top-level command (was `tx faucet`). The argument is a hex address or a local wallet name.
 - `eld-cli` no longer has a `completions` command.

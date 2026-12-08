@@ -75,6 +75,8 @@ jobs:
           file: deploy/docker/Dockerfile.release
           build-contexts: eld_tm=${{ steps.tm.outputs.path }}
           platforms: ${{ matrix.platform }}
+          build-args: |
+            ELD_APP_VERSION=${{ github.ref_name }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,mode=max,scope=${{ env.PLATFORM_PAIR }}
