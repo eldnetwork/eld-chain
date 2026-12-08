@@ -31,7 +31,7 @@ To run a local node (Docker Compose).
 
 Set env vars:
 ```
-cp deploy/.env.example deploy/.env   # set TENDERMINT_DIR and image tags
+cp deploy/.env.example deploy/.env   # set image tags
 ```
 Next, create local wallets + Tendermint/P2P keys (gitignored). See `deploy/README.md`.
 

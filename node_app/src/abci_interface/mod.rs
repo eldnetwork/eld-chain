@@ -29,7 +29,7 @@ use content::{ContentConnection, ContentContext, ContentTempStorage};
 use eld_common::protocol_constants::ProtocolHandle;
 use info::InfoConnection;
 use mempool::MempoolConnection;
-use snapshot::{SnapshotConnection, SnapshotManager};
+use snapshot::{SnapshotConnection, SnapshotConnectionNewContext, SnapshotManager};
 
 /// Inputs for [`init_abci_server`].
 pub struct AbciServerInitContext<S, C>
@@ -212,11 +212,18 @@ where
     let info = InfoConnection::new(
         committed_state_mutex.clone(),
         chain_tip.clone(),
-        storage,
+        storage.clone(),
         protocol,
-        frontier_snapshot_store,
+        frontier_snapshot_store.clone(),
     );
-    let snapshot = SnapshotConnection::new(snapshot_manager);
+    let snapshot = SnapshotConnection::new(SnapshotConnectionNewContext {
+        manager: snapshot_manager,
+        committed_state: committed_state_mutex,
+        current_state: consensus.current_state.clone(),
+        chain_tip: chain_tip.clone(),
+        storage,
+        frontier_snapshot_store,
+    });
 
     Ok((
         Server::new(consensus, mempool, info, snapshot, content),

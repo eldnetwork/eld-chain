@@ -52,6 +52,11 @@ RUN chmod 755 /usr/local/bin/eld-node \
 WORKDIR /app
 USER elduser
 
+# Set by CI from the publishing git tag (eld-app-v*.*.*). Local builds
+# default to 0.0.0; eld-node reads this for abci_info.
+ARG ELD_APP_VERSION=0.0.0
+ENV ELD_APP_VERSION=$ELD_APP_VERSION
+
 EXPOSE 26658
 EXPOSE 8000
 EXPOSE 6881

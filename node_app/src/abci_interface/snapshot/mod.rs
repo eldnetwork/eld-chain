@@ -3,5 +3,5 @@ pub mod codec;
 pub mod connection;
 pub mod manager;
 
-pub use connection::SnapshotConnection;
+pub use connection::{SnapshotConnection, SnapshotConnectionNewContext};
 pub use manager::SnapshotManager;

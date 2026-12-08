@@ -504,6 +504,59 @@ async fn cannot_call_begin_block_with_different_app_hash_after_startup_with_stat
     ));
 }
 
+#[tokio::test]
+async fn restore_app_state_resets_begin_block_gate_after_info() {
+    let server = counter::server_with_state(105, 105);
+
+    let (listener, handle) = MockListener::new();
+    let address: Address = listener.into();
+    spawn(async move {
+        server
+            .run(address)
+            .await
+            .expect("Unable to start ABCI server");
+    });
+
+    let info_stream = MockStream::connect(&handle).unwrap();
+    let snapshot_stream = MockStream::connect(&handle).unwrap();
+    let consensus_stream = MockStream::connect(&handle).unwrap();
+
+    let (mut info_reader, mut info_writer) = get_stream_pair(info_stream);
+    let (mut snapshot_reader, mut snapshot_writer) = get_stream_pair(snapshot_stream);
+    let (mut consensus_reader, mut consensus_writer) = get_stream_pair(consensus_stream);
+
+    info_writer
+        .write(request_generator::info())
+        .await
+        .unwrap();
+    let response: Response = info_reader.read().await.unwrap().unwrap();
+    assert!(matches!(response.value.unwrap(), ResponseValue::Info(_)));
+
+    let restored_hash = 100u64.to_be_bytes().to_vec();
+    snapshot_writer
+        .write(request_generator::restore_app_state(100, restored_hash.clone()))
+        .await
+        .unwrap();
+    let response: Response = snapshot_reader.read().await.unwrap().unwrap();
+    match response.value.unwrap() {
+        ResponseValue::RestoreAppState(restore) => {
+            assert_eq!(restore.code, 0);
+            assert_eq!(restore.app_hash, restored_hash);
+        }
+        other => panic!("expected RestoreAppState, got {other:?}"),
+    }
+
+    consensus_writer
+        .write(request_generator::begin_block(101, restored_hash))
+        .await
+        .unwrap();
+    let response: Response = consensus_reader.read().await.unwrap().unwrap();
+    assert!(matches!(
+        response.value.unwrap(),
+        ResponseValue::BeginBlock(_)
+    ));
+}
+
 async fn call_after_begin_block(request: Request) -> Response {
     let (info_stream, consensus_stream) = initialize_server().await;
 

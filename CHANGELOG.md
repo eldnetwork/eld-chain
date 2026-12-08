@@ -27,6 +27,8 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
+- Bump `serde_json` to `1.0.157` for RustSec advisories on `1.0.151`.
 - `eld-faucet` signs with the built-in fee schedule. It reads `config/faucet_config.json` for `node_host` and `chain_id`, binds `0.0.0.0:8080`, uses Tendermint port `26657`, and serves `/health` and `/faucet/request`.
 - `eld-cli faucet` is a top-level command (was `tx faucet`). The argument is a hex address or a local wallet name.
 - `eld-cli` no longer has a `completions` command.
@@ -34,8 +36,8 @@ Crates are unpublished (`publish = false`).
 - `eld-cli` no longer reads `config/consensus_config.json`. Fees used when signing are the built-in defaults. `chain_id` lives in `eld-cli-config.json`.
 - `eld-cli` stores config and wallets in the user directories (XDG on Linux, `~/Library/Application Support/eld` on macOS). `--home` is gone. `--cli-config` and `--wallets` still override those paths.
 - `eld-analytics` allows any browser origin (`Access-Control-Allow-Origin: *`).
-- `eld-cli` is version `0.0.4`. `eld-faucet` is version `0.0.3`. `eld-node` is version `0.0.38`. `eld-analytics` is version `0.0.9`. The other crates stay `0.0.1`.
-- Node app GHCR images publish from git tags `eld-app-v*.*.*` (for example `eld-app-v0.0.38`).
+- `eld-cli` is version `0.0.4`. `eld-faucet` is version `0.0.3`. `eld-node` is version `0.0.40`. `eld-analytics` is version `0.0.9`. The other crates stay `0.0.1`.
+- Node app GHCR images publish from git tags `eld-app-v*.*.*` (for example `eld-app-v0.0.40`).
 - `Coin` no longer implements SCALE. Amounts stay on serde (JSON decimal strings and bincode). `eld-common` warns on missing docs for `Address`, `Tx`, `Wallet`, the typed IDs, and `EldError`.
 
 ### Fixed

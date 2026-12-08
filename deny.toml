@@ -5,7 +5,7 @@
 all-features = true
 
 [advisories]
-# "none" keeps unmaintained notices (bincode 1.3, instant, paste) from failing CI.
+# "none" keeps unmaintained notices (bincode, chrono, paste, rustls-pemfile) from failing CI.
 # Vulnerabilities and yanked crates still fail.
 unmaintained = "none"
 yanked = "deny"
@@ -28,6 +28,7 @@ ignore = [
     { id = "RUSTSEC-2026-0554", reason = "actix-http 3.19 is pinned because 3.20+ needs Rust 1.89; fix is actix-http >= 3.21.2" },
     { id = "RUSTSEC-2026-0592", reason = "url 2.5.8 left pinned with the rest of the lockfile; fix is url >= 2.5.9" },
     { id = "RUSTSEC-2026-0594", reason = "cookie 0.16 is pinned by actix-web 4.17 on Rust 1.88; fix is cookie >= 0.18.3" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 AVX-512 backend only; upgrade to >=5.1 needs ed25519-dalek bump beyond current pins" },
 ]
 
 [licenses]

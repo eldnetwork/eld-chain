@@ -90,6 +90,26 @@ fn put_test_epoch_record(storage: &RocksDBStorage, epoch: i64) {
 }
 
 #[test]
+fn delete_all_persisted_state_keeping_protocol_constants_wipes_cados() {
+    use eld_common::protocol_constants::ProtocolConstants;
+
+    let storage = create_test_storage();
+    put_test_protocol_constants(&storage);
+    put_test_epoch_record(&storage, 3);
+
+    let before = storage.get_protocol_constants();
+    assert_eq!(before, ProtocolConstants::local_dev());
+    assert_eq!(storage.count_epoch_records().unwrap(), 1);
+
+    storage
+        .delete_all_persisted_state_keeping_protocol_constants()
+        .expect("wipe");
+
+    assert_eq!(storage.get_protocol_constants(), before);
+    assert_eq!(storage.count_epoch_records().unwrap(), 0);
+}
+
+#[test]
 fn list_epoch_records_chron_desc_asc_and_cursor() {
     let storage = create_test_storage();
     for epoch in [0i64, 2, 5, 10] {

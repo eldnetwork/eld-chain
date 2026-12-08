@@ -166,9 +166,10 @@ pub async fn handle_info_request<I: Info>(
     response
 }
 
-#[instrument(skip(snapshot))]
+#[instrument(skip(snapshot, validator))]
 pub async fn handle_snapshot_request<S: Snapshot>(
     snapshot: &S,
+    validator: Arc<Mutex<ConsensusStateValidator>>,
     request_value: RequestValue,
 ) -> Response {
     let response_value = match request_value {
@@ -185,6 +186,17 @@ pub async fn handle_snapshot_request<S: Snapshot>(
         }
         RequestValue::ApplySnapshotChunk(request) => {
             ResponseValue::ApplySnapshotChunk(snapshot.apply_snapshot_chunk(request).await)
+        }
+        RequestValue::RestoreAppState(request) => {
+            let height = request.height;
+            let response = snapshot.restore_app_state(request).await;
+            if response.code == 0 {
+                validator
+                    .lock()
+                    .await
+                    .on_restore_app_state(height, response.app_hash.clone());
+            }
+            ResponseValue::RestoreAppState(response)
         }
         _ => ResponseValue::Exception(ResponseException {
             error: "Non-snapshot request on snapshot connection".to_string(),

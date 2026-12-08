@@ -33,7 +33,8 @@ impl From<&RequestValue> for ConnectionType {
             RequestValue::ListSnapshots(_)
             | RequestValue::OfferSnapshot(_)
             | RequestValue::LoadSnapshotChunk(_)
-            | RequestValue::ApplySnapshotChunk(_) => Self::Snapshot,
+            | RequestValue::ApplySnapshotChunk(_)
+            | RequestValue::RestoreAppState(_) => Self::Snapshot,
             RequestValue::Content(_) => Self::Content,
         }
     }

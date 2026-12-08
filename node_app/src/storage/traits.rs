@@ -1,3 +1,4 @@
+use crate::app_state::AppState;
 use crate::indexer::{IndexedEvent, IndexedTransaction, TransactionStatus};
 use bincode;
 use eld_common::address::Address;
@@ -132,6 +133,14 @@ pub trait SnapshotStorage: Send + Sync {
         chunk_index: u32,
     ) -> Result<Option<SnapshotChunk>, EldError>;
     fn delete_snapshot_chunk(&self, height: i64, chunk_index: u32) -> Result<(), EldError>;
+
+    /// Deletes every key in the application database, then rewrites protocol constants.
+    ///
+    /// Used by `RestoreAppState` before writing tip / snapshot / CADOs from a summary.
+    fn delete_all_persisted_state_keeping_protocol_constants(&self) -> Result<(), EldError>;
+
+    /// Writes tip, epoch snapshot CADO, and restored CADOs after a full wipe.
+    fn persist_restored_app_state(&self, restored: &AppState) -> Result<(), EldError>;
 }
 
 /// Snapshot pruning and verification helpers used only from unit tests.

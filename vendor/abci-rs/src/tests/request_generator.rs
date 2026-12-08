@@ -71,3 +71,14 @@ pub fn commit() -> Request {
         value: Some(RequestValue::Commit(RequestCommit::default())),
     }
 }
+
+pub fn restore_app_state(height: i64, app_hash: Vec<u8>) -> Request {
+    Request {
+        value: Some(RequestValue::RestoreAppState(RequestRestoreAppState {
+            height,
+            app_hash,
+            appstate: vec![1],
+            chain_id: String::new(),
+        })),
+    }
+}

@@ -236,6 +236,14 @@ where
         spawn_blocking!(move || inner.apply_snapshot_chunk(apply_snapshot_chunk_request))
     }
 
+    async fn restore_app_state(
+        &self,
+        request: RequestRestoreAppState,
+    ) -> ResponseRestoreAppState {
+        let inner = self.inner.clone();
+        spawn_blocking!(move || inner.restore_app_state(request))
+    }
+
     async fn flush(&self, flush_request: RequestFlush) -> ResponseFlush {
         let inner = self.inner.clone();
         spawn_blocking!(move || inner.flush(flush_request))
