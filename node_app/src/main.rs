@@ -1,6 +1,7 @@
 mod abci_interface;
 mod api;
 mod app_state;
+mod boot;
 mod broadcast_log;
 mod capacity;
 pub mod config;

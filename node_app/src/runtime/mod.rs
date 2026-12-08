@@ -9,18 +9,23 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use eld_client::config::{DEFAULT_CONFIG_PATH, WALLETS_PATH};
+use eld_client::config::{ClientConfig, DEFAULT_CONFIG_PATH, WALLETS_PATH};
 use eld_client::facade::ChainClient;
 use eld_client::logging::SanitizedLog;
 use eld_common::error::EldError;
 use tokio::sync::{broadcast, oneshot};
-use tracing::info;
+use tracing::{error, info};
 
 use crate::abci_interface::snapshot::SnapshotManager;
 use crate::abci_interface::{init_abci_server, AbciServerInitContext};
 use crate::app_state::{AppState, LivePin};
+use crate::boot::{
+    handle_ahead, handle_behind, handle_consistent, handle_corrupt, handle_restore,
+    identify_app_mode, AppMode,
+};
 use crate::config::AppConfig;
 use crate::config::ConsensusConfig;
+use crate::config::NodeRuntimeConfig;
 use crate::errors::handle_fatal_eld_error;
 use crate::storage::hybrid_storage::HybridStorage;
 use crate::storage::pinboard_blob_gc::start_pinboard_blob_gc_worker;
@@ -82,6 +87,66 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
         ChainClient::with_wallets(client_config.clone(), fee_config, WALLETS_PATH)
             .unwrap_or_else(|e| handle_fatal_eld_error(e)),
     );
+
+    let mut mode = match identify_app_mode(node_storage.as_ref()) {
+        Ok(mode) => mode,
+        Err(e) => handle_fatal_eld_error(e),
+    };
+    info!(mode = ?mode, "AppMode identified");
+
+    match mode {
+        AppMode::Fresh => {
+            mode = start_fresh(StartFreshContext {
+                args: &args,
+                consensus_config,
+                rocks_db_storage,
+                node_storage,
+                protocol,
+                client_config,
+                node_config,
+                cli,
+            })
+            .await?;
+        }
+        AppMode::Restore => handle_restore()?,
+        AppMode::Corrupt => handle_corrupt()?,
+        AppMode::Consistent => handle_consistent()?,
+        AppMode::Behind => handle_behind()?,
+        AppMode::Ahead => handle_ahead()?,
+        AppMode::Running => {
+            error!("AppMode::Running is not a starting mode");
+            std::process::exit(1);
+        }
+    }
+
+    info!(mode = ?mode, "AppMode after start path");
+    Ok(())
+}
+
+struct StartFreshContext<'a> {
+    args: &'a Args,
+    consensus_config: Arc<Mutex<ConsensusConfig>>,
+    rocks_db_storage: Arc<RocksDBStorage>,
+    node_storage: Arc<HybridStorage>,
+    protocol: ProtocolHandle,
+    client_config: ClientConfig,
+    node_config: NodeRuntimeConfig,
+    cli: Arc<ChainClient>,
+}
+
+/// Previous `run` body from `capacity::init_capacity` through shutdown, unchanged.
+/// Ends in [`AppMode::Running`].
+async fn start_fresh(ctx: StartFreshContext<'_>) -> Result<AppMode, EldError> {
+    let StartFreshContext {
+        args,
+        consensus_config,
+        rocks_db_storage,
+        node_storage,
+        protocol,
+        client_config,
+        node_config,
+        cli,
+    } = ctx;
 
     let capacity = capacity::init_capacity(
         &node_config,
@@ -221,7 +286,7 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
     .await;
 
     info!("Eld node shutdown complete");
-    Ok(())
+    Ok(AppMode::Running)
 }
 
 fn load_protocol_constants_on_restart(storage: &HybridStorage, protocol: &ProtocolHandle) {
