@@ -426,14 +426,6 @@ pub trait TransactionIndexerStorage: Send + Sync {
         payload_type: Option<&str>,
     ) -> Result<Vec<IndexedTransaction>, EldError>;
 
-    /// Scan all `block_pos:` rows applying optional filters (for filtered-result totals).
-    fn count_indexed_transactions_matching_filters_chron_scan(
-        &self,
-        block_height: Option<u64>,
-        sender: Option<Address>,
-        payload_type: Option<&str>,
-    ) -> Result<u64, EldError>;
-
     /// Index an event with all secondary indexes
     fn index_event(
         &self,

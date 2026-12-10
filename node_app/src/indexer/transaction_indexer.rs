@@ -73,21 +73,6 @@ impl TransactionIndexer {
         )
     }
 
-    /// Scan `block_pos:` rows with optional filters (full scan; used for filtered totals).
-    pub fn count_transactions_matching_chron_filters(
-        &self,
-        block_height: Option<u64>,
-        sender: Option<Address>,
-        payload_type: Option<&str>,
-    ) -> Result<u64, EldError> {
-        self.storage
-            .count_indexed_transactions_matching_filters_chron_scan(
-                block_height,
-                sender,
-                payload_type,
-            )
-    }
-
     /// Index an event
     /// Delegates to RocksDBStorage's implementation which handles all database operations
     pub fn index_event(

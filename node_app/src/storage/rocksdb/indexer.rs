@@ -14,8 +14,8 @@ use sha2::{Digest, Sha256};
 use tracing::debug;
 
 use super::keys::{
-    IndexedTxChronFilters, BLOCK_POS_CHRON_LOWER_BOUND,
-    INDEXED_TRANSACTIONS_PRIMARY_TOTAL_COUNT_KEY, VERIFIED_PROOF_GLOBAL_REWARDS_COUNT_KEY,
+    IndexedTxChronFilters, INDEXED_TRANSACTIONS_PRIMARY_TOTAL_COUNT_KEY,
+    VERIFIED_PROOF_GLOBAL_REWARDS_COUNT_KEY,
 };
 use super::RocksDBStorage;
 
@@ -317,40 +317,6 @@ impl RocksDBStorage {
         }
 
         Ok(out)
-    }
-
-    pub(crate) fn count_indexed_transactions_matching_chron_filters(
-        &self,
-        filters: IndexedTxChronFilters<'_>,
-    ) -> Result<u64, EldError> {
-        let cf = self.indexed_transactions_cf()?;
-        let readopts = Self::chron_block_position_read_options();
-        let iter = self.db.iterator_cf_opt(
-            cf,
-            readopts,
-            IteratorMode::From(BLOCK_POS_CHRON_LOWER_BOUND, Direction::Forward),
-        );
-
-        let mut n = 0u64;
-
-        for res in iter {
-            let (_, value) = res.map_err(|e| EldError::StorageError {
-                operation: "count_filtered_chron_scan".to_string(),
-                details: format!("{e}"),
-            })?;
-
-            let indexed_tx = Self::load_primary_indexed_transaction_by_cf(cf, &self.db, &value)?;
-            if Self::indexed_transaction_matches_optional_filters(
-                &indexed_tx,
-                filters.block_height,
-                filters.sender,
-                filters.payload_type,
-            ) {
-                n += 1;
-            }
-        }
-
-        Ok(n)
     }
 
     /// Delete per-epoch CADO rows whose whole span sits in `start_exclusive < h < end_exclusive`.
@@ -804,19 +770,6 @@ impl TransactionIndexerStorage for RocksDBStorage {
             },
             fetch_limit,
         )
-    }
-
-    fn count_indexed_transactions_matching_filters_chron_scan(
-        &self,
-        block_height: Option<u64>,
-        sender: Option<Address>,
-        payload_type: Option<&str>,
-    ) -> Result<u64, EldError> {
-        self.count_indexed_transactions_matching_chron_filters(IndexedTxChronFilters {
-            block_height,
-            sender,
-            payload_type,
-        })
     }
 
     /// Index an event with all secondary indexes

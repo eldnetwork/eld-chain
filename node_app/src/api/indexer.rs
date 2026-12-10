@@ -60,8 +60,8 @@ pub struct TransactionPagination {
     pub limit: u32,
     /// True when additional rows exist after this page (`limit + 1` probe).
     pub has_next: bool,
-    /// Primary index total when unfiltered; filtered total on the first page (no `after_*`);
-    /// omitted on filtered continuation requests (`after_*` set) to avoid repeated full scans.
+    /// Unfiltered lists only: primary index total. Filtered lists (`sender`, `type`,
+    /// `block_height`) omit this — clients page with `has_next` / `after_*` only.
     pub total: Option<u64>,
 }
 
@@ -192,7 +192,11 @@ pub(crate) async fn handle_get_transactions(
     let filtered_query =
         params.block_height.is_some() || params.sender.is_some() || params.payload_type.is_some();
 
-    let total: Option<u64> = if !filtered_query {
+    // Filtered lists skip an exact total: counting matches was a full chron scan of every
+    // indexed tx. Clients walk pages with `has_next` and `after_*` instead.
+    let total: Option<u64> = if filtered_query {
+        None
+    } else {
         match indexer.indexed_transactions_primary_total() {
             Ok(n) => Some(n),
             Err(e) => {
@@ -203,23 +207,6 @@ pub(crate) async fn handle_get_transactions(
                 });
             }
         }
-    } else if continuation.is_none() {
-        match indexer.count_transactions_matching_chron_filters(
-            params.block_height,
-            sender_addr,
-            params.payload_type.as_deref(),
-        ) {
-            Ok(n) => Some(n),
-            Err(e) => {
-                error!("Failed to count filtered transactions: {}", e);
-                return Err(ApiError::InternalServerError {
-                    message: "Failed to retrieve transactions".to_string(),
-                    details: Some(e.to_string()),
-                });
-            }
-        }
-    } else {
-        None
     };
 
     let mut rows = match indexer.list_transactions_chron_desc(
