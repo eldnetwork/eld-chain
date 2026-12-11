@@ -1235,7 +1235,7 @@ dependencies = [
 
 [[package]]
 name = "eld-node"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "abci-rs",
  "async-trait",

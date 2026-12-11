@@ -43,7 +43,7 @@ ABCI listen ports differ per app (`26658`, `26668`, `26678`, `26688`). Do not co
 cp deploy/.env.example deploy/.env
 ```
 
-Set `TENDERMINT_VERSION_TAG` and `NODE_APP_VERSION_TAG` in `.env`. Tags include the OS, for example `macos-0.0.16` and `macos-0.0.41` → images `eld-tendermint:macos-0.0.16` and `eld-app:macos-0.0.41`. Build and compose scripts read that file (override with `DEPLOY_ENV_FILE`).
+Set `TENDERMINT_VERSION_TAG` and `NODE_APP_VERSION_TAG` in `.env`. Tags include the OS, for example `macos-0.0.16` and `macos-0.0.42` → images `eld-tendermint:macos-0.0.16` and `eld-app:macos-0.0.42`. Build and compose scripts read that file (override with `DEPLOY_ENV_FILE`).
 
 ## Secrets (not committed)
 
@@ -69,11 +69,11 @@ The node script is a two-stage flow: `Dockerfile.eld-base` compiles `eld-node` (
 
 A tag matching `eld-app-v*.*.*` starts [`.github/workflows/eld-app-image.yml`](../.github/workflows/eld-app-image.yml). CI runs first. The image job then publishes `linux/amd64` and `linux/arm64` as one manifest:
 
-`ghcr.io/eldnetwork/eld-chain:eld-app-v0.0.41`
+`ghcr.io/eldnetwork/eld-chain:eld-app-v0.0.42`
 
 ```sh
-git tag -a eld-app-v0.0.41 -m "eld-app v0.0.41"
-git push origin eld-app-v0.0.41
+git tag -a eld-app-v0.0.42 -m "eld-app v0.0.42"
+git push origin eld-app-v0.0.42
 ```
 
 `Dockerfile.release` is a release build (`cargo build --release --locked -p eld-node`). The local `eld-app` image stays a debug build from `Dockerfile.eld-base` and `Dockerfile.app`. The process working directory is `/app`, so the same config, wallet, and data mounts apply.
@@ -179,7 +179,7 @@ Same three actions as the cluster, against the single Compose project (`eld-sing
 ./deploy/scripts/docker/local/single/single-stop.sh
 ```
 
-`docker/local/single/compose.ghcr.yaml` is the same pair with GHCR images (`ghcr.io/eldnetwork/eld-chain:eld-app-v0.0.41` and `ghcr.io/eldnetwork/eld-tendermint`). It still uses project `eld-single` and the cluster node 1 app mounts.
+`docker/local/single/compose.ghcr.yaml` is the same pair with GHCR images (`ghcr.io/eldnetwork/eld-chain:eld-app-v0.0.42` and `ghcr.io/eldnetwork/eld-tendermint`). It still uses project `eld-single` and the cluster node 1 app mounts.
 
 ```sh
 ./deploy/scripts/docker/local/single/single-start-without-history.ghcr.sh
