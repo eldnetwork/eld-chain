@@ -7,6 +7,23 @@ use eld_common::error::EldError;
 use eld_common::validator::CapacityValidatorInfo;
 use tracing::{info, warn};
 
+/// Start height of the second-to-last epoch at `tip`.
+///
+/// Epoch `E` is `tip / blocks_per_epoch`. Returns `(E - 1) * blocks_per_epoch` when
+/// `E >= 1`, else 0. Matches eld-tendermint summary live-range math so previous and
+/// current epochs stay above the prune/summary floor.
+#[must_use]
+pub(crate) fn second_to_last_epoch_height(tip: i64, blocks_per_epoch: i64) -> i64 {
+    if tip < 0 || blocks_per_epoch <= 0 {
+        return 0;
+    }
+    let epoch = tip / blocks_per_epoch;
+    if epoch < 1 {
+        return 0;
+    }
+    (epoch - 1) * blocks_per_epoch
+}
+
 /// True when `current_block` is past `registered_block + registration_duration`.
 fn capacity_registration_expired(provider: &CapacityValidatorInfo, current_block: u64) -> bool {
     current_block
@@ -188,13 +205,18 @@ where
 
             // Drop epoch records only after the frontier moves. An unchanged frontier
             // cannot newly cover an epoch, and the app hash is taken just below.
+            // Cap at the two-epoch live-range floor so previous + current epochs stay
+            // listed (same rule eld-tendermint uses for summary end_height).
             if current_state.envelope.frontier > frontier_before {
                 let blocks_per_epoch = self.protocol_constants().blocks_per_epoch;
-                current_state.envelope.prune_data_between(
-                    1,
-                    current_state.envelope.frontier.saturating_add(1),
-                    blocks_per_epoch,
+                let end_exclusive = current_state.envelope.frontier.saturating_add(1).min(
+                    second_to_last_epoch_height(new_block_height, blocks_per_epoch),
                 );
+                if end_exclusive > 1 {
+                    current_state
+                        .envelope
+                        .prune_data_between(1, end_exclusive, blocks_per_epoch);
+                }
             }
 
             // Calculate app hash before releasing lock (includes frontier when it advanced).
@@ -304,12 +326,26 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::expire_capacity_registrations;
+    use super::{expire_capacity_registrations, second_to_last_epoch_height};
     use ed25519_dalek::SigningKey;
     use eld_common::address::Address;
     use eld_common::coin::Coin;
     use eld_common::public_key::PublicKey;
     use eld_common::validator::CapacityValidatorInfo;
+
+    #[test]
+    fn second_to_last_epoch_height_tracks_the_previous_epoch_start() {
+        assert_eq!(second_to_last_epoch_height(0, 20), 0);
+        assert_eq!(second_to_last_epoch_height(19, 20), 0);
+        assert_eq!(second_to_last_epoch_height(20, 20), 0);
+        assert_eq!(second_to_last_epoch_height(39, 20), 0);
+        assert_eq!(second_to_last_epoch_height(40, 20), 20);
+        assert_eq!(second_to_last_epoch_height(59, 20), 20);
+        assert_eq!(second_to_last_epoch_height(60, 20), 40);
+        assert_eq!(second_to_last_epoch_height(45, 10), 30);
+        assert_eq!(second_to_last_epoch_height(10, 0), 0);
+        assert_eq!(second_to_last_epoch_height(-1, 20), 0);
+    }
 
     fn provider(
         address_byte: u8,

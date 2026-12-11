@@ -1,4 +1,5 @@
 use super::*;
+use crate::abci_interface::consensus::second_to_last_epoch_height;
 use crate::abci_interface::snapshot::codec::deserialize_abci_snapshot;
 use crate::abci_interface::snapshot::SnapshotManager;
 use crate::app_state::app_state_snapshot::AppStateSnapshot;
@@ -775,6 +776,39 @@ fn prune_data_between_drops_epochs_fully_inside_the_window() {
     );
 
     assert_ne!(envelope.state_trie.root_hash(), trie_before);
+}
+
+#[test]
+fn prune_capped_at_two_epoch_ceiling_keeps_previous_and_current() {
+    use eld_common::cado::epoch_record_path_name;
+
+    // Same math EndBlock uses: tip in epoch 4 with B=10, frontier near tip.
+    let blocks_per_epoch = 10i64;
+    let tip = 45i64;
+    let frontier = 44i64;
+    let end_exclusive = frontier
+        .saturating_add(1)
+        .min(second_to_last_epoch_height(tip, blocks_per_epoch));
+    assert_eq!(end_exclusive, 30);
+
+    let mut envelope = AppStateEnvelope::default();
+    for epoch in [1i64, 2, 3, 4] {
+        insert_test_epoch_cado(&mut envelope, epoch);
+        let key = epoch_record_path_name(epoch).expect("name");
+        let path = CadoPath::new(CadoType::EpochRecord, CadoPathKey::Name(&key)).expect("path");
+        envelope.insert_epoch_records_index_from_path(path.as_str());
+    }
+
+    envelope.prune_data_between(1, end_exclusive, blocks_per_epoch);
+
+    assert_eq!(
+        envelope
+            .epoch_records_index
+            .iter()
+            .copied()
+            .collect::<Vec<_>>(),
+        vec![3, 4]
+    );
 }
 
 #[test]

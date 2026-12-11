@@ -17,4 +17,7 @@ pub mod tx_processor;
 pub use connection::{ConsensusConnection, ConsensusConnectionNewContext};
 
 #[cfg(test)]
+pub(crate) use end_block::second_to_last_epoch_height;
+
+#[cfg(test)]
 mod tests;
