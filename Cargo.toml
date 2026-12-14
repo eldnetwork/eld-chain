@@ -20,6 +20,7 @@ blake3 = "1.5"
 clap = "4.5.27"
 ed25519-dalek = "2.2.0"
 # Sibling checkout; path is from this workspace root.
+eld-abci-app = { path = "../eld-tendermint-rs/crates/abci-app", version = "0.0.1" }
 eld-app-client = { path = "../eld-tendermint-rs/crates/app-client", version = "0.0.1" }
 eld-app-common = { path = "../eld-tendermint-rs/crates/app-common", version = "0.0.1" }
 hex = "0.4.3"

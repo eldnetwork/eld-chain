@@ -20,6 +20,7 @@ path = "src/main.rs"
 abci-rs = { workspace = true, features = ["use-tokio"] }
 async-trait = "0.1.77"
 axum = { version = "0.8.1", features = ["ws"] }
+eld-abci-app = { workspace = true }
 eld-app-common = { workspace = true }
 eld-app-client = { workspace = true }
 # Sibling of this repo. CI checks out v0.34.24-eld-tm-rs.22 (0.0.22)
