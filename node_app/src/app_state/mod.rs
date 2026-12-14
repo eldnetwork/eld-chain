@@ -1,32 +1,34 @@
-pub mod app_state_snapshot;
-pub mod committed_cado_cache;
-pub mod frontier_snapshot;
-pub mod latest_paths;
-pub mod live_pins;
-pub mod nibbles;
-pub mod state_trie;
+//! App state lives in sibling `eld-abci-app` (same signatures).
 
-mod app;
-mod app_hash;
-mod cado_hash;
-mod envelope;
-mod tip;
+pub use eld_abci_app::app_state::*;
 
-pub use app::AppState;
-pub use app_hash::AppHash;
-pub use cado_hash::{AccountWithCadoHash, StakingAccountWithCadoHash};
-pub use frontier_snapshot::FrontierSnapshotStore;
-pub use latest_paths::{
-    latest_app_state_snapshot_path, latest_app_state_tip_path, latest_epoch_record_path,
-};
-pub use live_pins::{LivePin, LivePinSet};
-pub use tip::AppStateTip;
-
-// Re-exported for `crate::app_state::…` paths; not named in other modules of this binary.
-#[allow(unused_imports)]
-pub use cado_hash::InstanceWithCadoHash;
-#[allow(unused_imports)]
-pub use envelope::AppStateEnvelope;
+// Submodules used as `crate::app_state::app_state_snapshot::…` etc.
+pub mod app_state_snapshot {
+    pub use eld_abci_app::app_state::app_state_snapshot::*;
+}
+pub mod committed_cado_cache {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::app_state::committed_cado_cache::*;
+}
+pub mod frontier_snapshot {
+    pub use eld_abci_app::app_state::frontier_snapshot::*;
+}
+pub mod latest_paths {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::app_state::latest_paths::*;
+}
+pub mod live_pins {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::app_state::live_pins::*;
+}
+pub mod nibbles {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::app_state::nibbles::*;
+}
+pub mod state_trie {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::app_state::state_trie::*;
+}
 
 #[cfg(test)]
 mod tests;

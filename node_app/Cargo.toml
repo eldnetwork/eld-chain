@@ -32,7 +32,7 @@ bytes = "1.5.0"
 clap = { version = "4.0", features = ["derive"] }
 hex.workspace = true
 libc = "0.2"
-rocksdb = "0.21.0"
+rocksdb = "0.24.0"
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
