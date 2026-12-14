@@ -51,7 +51,8 @@ pub use eld_app_common::public_key;
 pub use eld_app_common::staking_account;
 #[allow(missing_docs)]
 pub mod storage;
-pub mod tx;
+/// Transaction wire types (owned by `eld-app-common`).
+pub use eld_app_common::tx;
 /// JSON helpers (owned by `eld-app-common`).
 pub use eld_app_common::utils;
 pub mod validation;
@@ -92,7 +93,18 @@ pub fn to_timespec(time: Time) -> Result<Timespec, error::EldError> {
         })
 }
 
-pub use tx::create_event_attribute;
+/// Builds an indexed ABCI (`abci-rs`) event attribute from UTF-8 key and value strings.
+///
+/// Wire construction lives in [`tx::create_event_attribute`]; this converts into the
+/// ABCI socket type used by `eld-node`.
+pub fn create_event_attribute(key: String, value: String) -> abci::types::EventAttribute {
+    let attr = tx::create_event_attribute(key, value);
+    abci::types::EventAttribute {
+        key: attr.key,
+        value: attr.value,
+        index: attr.index,
+    }
+}
 
 #[cfg(test)]
 mod tests {

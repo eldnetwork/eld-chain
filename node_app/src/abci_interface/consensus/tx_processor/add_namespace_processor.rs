@@ -11,8 +11,9 @@ use eld_common::{
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
+    create_event_attribute,
     namespace::{slug_to_namespace_cadopath, NamespaceRecord},
-    tx::{create_event_attribute, AddNamespaceTx},
+    tx::AddNamespaceTx,
 };
 use tracing::{debug, error, info};
 

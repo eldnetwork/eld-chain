@@ -14,8 +14,9 @@ use eld_common::{
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
+    create_event_attribute,
     staking_account::StakingAccount,
-    tx::{create_event_attribute, StakeTx},
+    tx::StakeTx,
     validator::ValidatorInfo,
 };
 use hex;

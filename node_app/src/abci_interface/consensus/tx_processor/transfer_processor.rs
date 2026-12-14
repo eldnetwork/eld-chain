@@ -12,8 +12,9 @@ use eld_common::{
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
+    create_event_attribute,
     nonce::Nonce,
-    tx::{create_event_attribute, TransferTx},
+    tx::TransferTx,
 };
 use tracing::{error, info, warn};
 

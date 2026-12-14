@@ -4,7 +4,8 @@ use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
 use eld_common::{
     cado::{CadoPath, CadoPathKey, CadoType},
-    tx::{create_event_attribute, UnregisterCapacityTx},
+    create_event_attribute,
+    tx::UnregisterCapacityTx,
 };
 use tracing::{error, info};
 

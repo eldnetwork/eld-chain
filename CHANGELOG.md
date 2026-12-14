@@ -27,7 +27,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
-- Layer 0–3 of `eld-common` live in sibling `eld-app-common` (errors, constants, hex, nonce, logging, utils, coin, typed IDs, `public_key`, `address`, `account`, `staking_account`, `validator`); this crate re-exports them. `NodeId::from_tendermint` is gone — use `NodeId::from_slice` on the Tendermint id bytes. `PublicKey` ↔ `TxPublicKey` stays under `tx`; CADO `DeserializableBin` impls stay under `cado`. Needs a tm-rs pin that includes that crate.
+- Layer 0–4 of `eld-common` live in sibling `eld-app-common` (through full `tx` including event attributes, `capacity_proof`, namespace slug helpers, plus earlier layers); this crate re-exports them. `eld_common::create_event_attribute` converts into `abci-rs` for the socket ABCI app. CADO `DeserializableBin` and `NamespaceRecord` stay under `cado` / `namespace`. Needs a tm-rs pin that includes that crate.
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
 - `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. `eld-common` path-deps the sibling proto crate (faucet/analytics images need the `eld_tm` build context).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.

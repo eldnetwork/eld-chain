@@ -11,7 +11,7 @@ use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
 use eld_common::coin::Coin;
 use eld_common::constants::tx_type;
-use eld_common::tx::{create_event_attribute, CapacityProofTx};
+use eld_common::{create_event_attribute, tx::CapacityProofTx};
 use tracing::{info, warn};
 
 pub async fn process_capacity_proof_tx<S>(

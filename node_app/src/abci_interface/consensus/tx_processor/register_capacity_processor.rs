@@ -8,8 +8,9 @@ use abci::types::{Event, ResponseDeliverTx};
 use eld_common::{
     cado::{CadoPath, CadoPathKey, CadoType},
     coin::Coin,
+    create_event_attribute,
     public_key::PublicKey,
-    tx::{create_event_attribute, RegisterCapacityTx, TxPublicKey},
+    tx::{RegisterCapacityTx, TxPublicKey},
     validator::CapacityValidatorInfo,
 };
 use hex;

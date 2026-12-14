@@ -6,7 +6,8 @@ use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
 use eld_common::{
     cado::{CadoPath, CadoPathKey, CadoType},
-    tx::{create_event_attribute, UpdateCapacityMerkleRootTx},
+    create_event_attribute,
+    tx::UpdateCapacityMerkleRootTx,
 };
 use hex;
 use tracing::{error, info};

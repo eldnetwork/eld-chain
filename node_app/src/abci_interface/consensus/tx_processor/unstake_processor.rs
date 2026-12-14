@@ -10,7 +10,8 @@ use eld_common::{
     account::Account,
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
-    tx::{create_event_attribute, UnstakeTx},
+    create_event_attribute,
+    tx::UnstakeTx,
 };
 use tracing::{debug, error};
 
