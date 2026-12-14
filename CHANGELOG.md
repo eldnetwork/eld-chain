@@ -27,6 +27,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
 - Bump `serde_json` to `1.0.157` for RustSec advisories on `1.0.151`.
 - Bump `serde`, `serde_derive`, and `serde_core` to `1.0.230`.

@@ -8,6 +8,7 @@ use std::time::UNIX_EPOCH;
 use eld_common::address::Address;
 use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
 use eld_common::{CapacityMerkleRoot, ChallengeId};
+use eld_tendermint_proto::constants::MAX_BLOB_BYTES;
 use eld_tendermint_proto::content::{self, ContentPushAck, ContentResponse, Message};
 use prost::Message as ProstMessage;
 use sha2::{Digest, Sha256};
@@ -19,9 +20,6 @@ use crate::capacity::challenge_validator::validate_challenge_proof;
 use super::connection::ContentConnection;
 use super::proof::{chunk_proof_from_proto, chunk_proof_to_proto};
 use super::temp_storage::ContentTempStorage;
-
-/// Pinboard messages stop at 1 MiB. The Tendermint content channel uses the same cap.
-const MAX_BLOB_BYTES: usize = 1024 * 1024;
 
 /// Same short life as a pinboard upload's temp copy.
 const TEMP_BLOB_TTL_SECS: u64 = 15 * 60;
