@@ -1,6 +1,6 @@
 //! Combined on-disk `config.json` split into client and node runtime settings.
 
-use eld_client::config::ClientConfig;
+use eld_app_client::config::ClientConfig;
 use serde::Deserialize;
 
 use super::NodeRuntimeConfig;

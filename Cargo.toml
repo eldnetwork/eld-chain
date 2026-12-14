@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["client", "node_app", "cli", "faucet", "analytics"]
-default-members = ["client", "node_app", "cli", "faucet", "analytics"]
+members = ["node_app", "cli", "faucet", "analytics"]
+default-members = ["node_app", "cli", "faucet", "analytics"]
 
 [workspace.package]
 edition = "2021"

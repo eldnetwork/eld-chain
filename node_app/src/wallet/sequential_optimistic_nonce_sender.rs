@@ -37,7 +37,7 @@ impl SequentialOptimisticNonceSender {
     /// `fetch_chain_next_nonce` (and fails if that also cannot produce a nonce).
     ///
     /// On the first call, runs `fetch_chain_next_nonce` (should match
-    /// [`eld_client::api::abci::query::get_next_nonce_for_account_cado`]). Later calls ignore the
+    /// [`eld_app_client::api::abci::query::get_next_nonce_for_account_cado`]). Later calls ignore the
     /// fetcher unless the cursor was never set (e.g. first fetch returned `Ok(None)` — will retry).
     pub async fn take_next_nonce<F, Fut>(
         &self,

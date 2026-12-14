@@ -1,9 +1,9 @@
+use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
 use eld_app_common::fee::{calculate_dynamic_fee, FeeConfig};
 use eld_app_common::tx::{Payload, RegisterCapacityTx, Tx};
 use eld_app_common::wallet::Wallet;
 use eld_app_common::{Address, CapacityMerkleRoot, CapacitySeed, NodeId};
-use eld_client::facade::ChainClient;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tracing::{error, info};
@@ -195,8 +195,8 @@ mod tests {
     #[tokio::test]
     async fn test_submit_registration_tx_sets_pending() {
         use ed25519_dalek::SigningKey;
+        use eld_app_client::facade::ChainClient;
         use eld_app_common::wallet::Wallet;
-        use eld_client::facade::ChainClient;
         use std::sync::Arc;
 
         let service = Arc::new(CapacityRegistrationService::new());
@@ -204,7 +204,7 @@ mod tests {
         // Create mock wallet and cli for test
         let signing_key = SigningKey::from_bytes(&[0u8; 32]);
         let wallet = Wallet::from_signing_key("test_wallet".to_string(), signing_key);
-        let cli_config = eld_client::config::ClientConfig {
+        let cli_config = eld_app_client::config::ClientConfig {
             node_host: "127.0.0.1".to_string(),
             node_port: "26657".to_string(),
             chain_id: "test-chain".to_string(),

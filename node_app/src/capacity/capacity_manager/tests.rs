@@ -18,7 +18,7 @@ const TEST_CHALLENGER: &str = "0x1111111111111111111111111111111111111111";
 
 struct TestDependencies {
     _wallet_dir: TempDir,
-    cli: Arc<eld_client::facade::ChainClient>,
+    cli: Arc<eld_app_client::facade::ChainClient>,
     consensus_config: Arc<std::sync::Mutex<crate::config::ConsensusConfig>>,
 }
 
@@ -28,7 +28,7 @@ fn create_test_dependencies() -> TestDependencies {
     let wallet_path = wallet_dir.path().join("wallets.json");
     std::fs::write(&wallet_path, "[]").expect("empty wallets file");
 
-    let cli_config = eld_client::config::ClientConfig {
+    let cli_config = eld_app_client::config::ClientConfig {
         node_host: "127.0.0.1".to_string(),
         node_port: "26657".to_string(),
         chain_id: "test-chain".to_string(),
@@ -41,7 +41,7 @@ fn create_test_dependencies() -> TestDependencies {
         app_url: None,
     };
     let cli = Arc::new(
-        eld_client::facade::ChainClient::with_wallets(
+        eld_app_client::facade::ChainClient::with_wallets(
             cli_config,
             eld_app_common::fee::FeeConfig::default(),
             wallet_path,

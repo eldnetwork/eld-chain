@@ -7,10 +7,11 @@ body:
     attributes:
       label: Crate
       options:
-        - eld-client
         - eld-node
         - eld-cli
         - eld-faucet
+        - eld-analytics
+        - eld-app-client (sibling)
         - eld-app-common (sibling)
         - workspace
         - unsure

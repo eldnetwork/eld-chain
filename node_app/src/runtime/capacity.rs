@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 
+use eld_app_client::facade::ChainClient;
 use eld_app_common::capacity::CapacityConfig;
 use eld_app_common::error::EldError;
 use eld_app_common::protocol_constants::ProtocolHandle;
-use eld_client::facade::ChainClient;
 use tracing::{error, info};
 
 use crate::capacity::capacity_manager::CapacityManager;
@@ -22,7 +22,7 @@ pub struct CapacityRuntime {
 
 pub async fn init_capacity(
     node_config: &NodeRuntimeConfig,
-    client_config: &eld_client::config::ClientConfig,
+    client_config: &eld_app_client::config::ClientConfig,
     cli: Arc<ChainClient>,
     consensus_config: Arc<Mutex<ConsensusConfig>>,
     protocol: ProtocolHandle,

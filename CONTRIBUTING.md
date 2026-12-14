@@ -1,6 +1,6 @@
 # Contributing
 
-This repo is the Eld workspace: `eld-client` (`client/`), the CLI (`eld-cli` in `cli/`), the faucet (`eld-faucet` in `faucet/`), and the ABCI node (`eld-node` in `node_app/`). Protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Crates are not on crates.io yet (`publish = false`).
+This repo is the Eld workspace: the CLI (`eld-cli` in `cli/`), the faucet (`eld-faucet` in `faucet/`), the ABCI node (`eld-node` in `node_app/`), and analytics. Off-chain HTTP helpers live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client); protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Crates are not on crates.io yet (`publish = false`).
 
 ## Pull requests
 
@@ -13,15 +13,14 @@ This repo is the Eld workspace: `eld-client` (`client/`), the CLI (`eld-cli` in 
 
 | Directory | Package | Role |
 |---|---|---|
-| `client/` | `eld-client` | HTTP clients, config, wallet files, `ChainClient` |
 | `cli/` | `eld-cli` | Command-line client |
 | `faucet/` | `eld-faucet` | Dev faucet HTTP server |
 | `node_app/` | `eld-node` | ABCI application |
 | `analytics/` | `eld-analytics` | Disk / RPC metrics helper |
 
-Package names are hyphenated (`eld-client`, `eld-cli`, `eld-faucet`, `eld-node`). Library imports use underscores (`eld_client`, `eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary-only.
+Sibling libraries: `eld-app-client`, `eld-app-common`. Package names are hyphenated; library imports use underscores (`eld_app_client`, `eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary-only.
 
-Each library crate directory includes `LICENSE`, `README.md`, and `NOTICE` where third-party code needs it. `eld-client` maintains `CHANGELOG.md`; hex/ID rules live in the sibling [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions).
+Each crate directory includes `LICENSE`, `README.md`, and `NOTICE` where third-party code needs it. Hex/ID rules live in the sibling [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions).
 
 ## Docs to update with code
 

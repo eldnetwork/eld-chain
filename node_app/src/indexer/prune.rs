@@ -1,13 +1,13 @@
 //! Tendermint summary–driven indexer prune loop.
 //!
 //! Separate from the sync thread. Every five minutes, asks the Tendermint node
-//! for the current [`SummaryHeader`](eld_client::api::abci::SummaryHeader) and
+//! for the current [`SummaryHeader`](eld_app_client::api::abci::SummaryHeader) and
 //! deletes indexed data for heights after genesis up through `end_height`.
 //! Failures stay on this thread and never enter ABCI.
 
 use crate::indexer::TransactionIndexer;
+use eld_app_client::api::abci::AbciHttpApi;
 use eld_app_common::error::EldError;
-use eld_client::api::abci::AbciHttpApi;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::time::Duration;

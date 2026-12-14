@@ -10,7 +10,7 @@
 
 Eld is an L1 for ephemeral, content-addressed storage: data is accessed by content-address key, kept only for a TTL, then expires by protocol.
 
-This repository is the chain implementation — off-chain client (eld-client), the command-line client (eld-cli), and the Tendermint ABCI node (eld-node). Protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). It is not the website, docs site, or explorer.
+This repository is the chain implementation — the command-line client (eld-cli), the faucet (eld-faucet), and the Tendermint ABCI node (eld-node). Off-chain HTTP helpers live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client); protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). It is not the website, docs site, or explorer.
 
 | Want | Go here |
 | --- | --- |
@@ -63,27 +63,27 @@ The first command that needs a node asks for the node address and writes `eld-cl
 
 ## This repository
 
-Off-chain client helpers (`eld-client`), the command-line client (`eld-cli`), and the ABCI node application (`eld-node`) for the Eld blockchain. Protocol types live in sibling `eld-app-common`.
+The command-line client (`eld-cli`), faucet (`eld-faucet`), and ABCI node (`eld-node`) for the Eld blockchain. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
 
-Library crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHANGELOG.md` and `TYPE_DESIGN.md` so a future crates.io/docs.rs package is self-contained. Crates here are not published yet (`publish = false`).
+Crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHANGELOG.md` and `TYPE_DESIGN.md`. Crates here are not published yet (`publish = false`).
 
 ## Crates
 
 | Directory | Package | Role |
 |---|---|---|
-| [`client/`](client/README.md) | `eld-client` | Tendermint RPC, app REST, faucet HTTP, `ChainClient`, CWD config, wallet files |
 | [`cli/`](cli/README.md) | `eld-cli` | Command-line client over `ChainClient` |
 | [`faucet/`](faucet/README.md) | `eld-faucet` | HTTP faucet that signs test-fund transfers from a local wallet |
 | [`node_app/`](node_app/README.md) | `eld-node` | ABCI application (Tendermint, RocksDB, libp2p, Axum REST) |
+| [`analytics/`](analytics/README.md) | `eld-analytics` | Disk / RPC metrics helper |
 
-Protocol types: sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (`eld_app_common`). Library imports use underscores (`eld_client`, `eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary crates, not libraries.
+Sibling libraries: [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) (`eld_app_client`), [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (`eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary crates, not libraries.
 
 
 ## Architecture
 
 [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (sibling `eld-tendermint-rs`) is the protocol library: addresses, coins, nonces, transactions and payloads, CADO paths, capacity-proof types (including on-disk `SlotAllocator`), pinboard and namespace types, signing `Wallet` identity, validation, constants, and errors.
 
-[`eld-client`](client/README.md) is the off-chain process library. Wire HTTP, config, and `ChainClient` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported here:
+[`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) is the off-chain process library (same signatures as the former `eld-client`):
 
 - `api::abci` — Tendermint RPC / ABCI (`AbciHttpApi`, queries, `broadcast_tx_commit`)
 - `api::rest` — node app REST (`AppApi` plus pinboard/namespace JSON DTOs) and the dev faucet
@@ -136,7 +136,7 @@ That runs the same checks as GitHub Actions: `cargo fmt --check`, Clippy, build,
 
 ## Configuration
 
-Binaries read endpoint and runtime settings from `config/config.json` (client fields are used by `eld-client`; the node also reads P2P, capacity, and indexer fields from the same file). See [`eld-app-client` config example](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/config/config.json.example) for client fields.
+Binaries read endpoint and runtime settings from `config/config.json` (client fields are used by `eld-app-client`; the node also reads P2P, capacity, and indexer fields from the same file). See [`eld-app-client` config example](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/config/config.json.example) for client fields.
 
 Wallet files (`wallets/wallets.json`) hold unencrypted Ed25519 private keys; do not commit them. Sample non-secret configs live under `deploy/docker/local/`; do not add `p2p_keypair.json` or `wallets.json`.
 
@@ -144,21 +144,16 @@ Protocol constants in `eld_app_common::constants::protocol` (minimum stake, vali
 
 ## Usage
 
-Path-depend from another crate in your workspace:
+Path-depend from a sibling checkout:
 
 ```toml
 eld-app-common = { path = "../eld-tendermint-rs/crates/app-common" }
-eld_client = { path = "../client", package = "eld-client" }
-```
-
-Or depend on `eld-client` from this repository with git (types come from the sibling `eld-app-common` path pin):
-
-```toml
-eld_client = { git = "https://github.com/eldnetwork/eld-chain", package = "eld-client" }
+eld-app-client = { path = "../eld-tendermint-rs/crates/app-client" }
 ```
 
 ```rust
 use eld_app_common::Address;
+use eld_app_client::ChainClient;
 
 let address = Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")?;
 ```

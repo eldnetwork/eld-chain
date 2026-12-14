@@ -2,7 +2,7 @@
 name: deploy
 
 x-app-log: &app-log
-  RUST_LOG: eld_node=info,eld_app_common=info,eld_client=info,abci=warn
+  RUST_LOG: eld_node=info,eld_app_common=info,eld_app_client=info,abci=warn
 
 x-app-eld: &app-eld
   image: ghcr.io/eldnetwork/eld-chain:${NODE_APP_VERSION_TAG_GHCR}
@@ -203,7 +203,7 @@ services:
     environment:
       FAUCET_WALLET_PATH: /app/wallets/wallets.json
       FAUCET_DB_PATH: /app/data/faucet.db
-      RUST_LOG: eld_faucet=info,eld_client=info
+      RUST_LOG: eld_faucet=info,eld_app_client=info
     volumes:
       - faucet-data:/app/data
       - ./faucet/config:/app/config:ro

@@ -41,7 +41,7 @@ pub struct CapacityManager {
     pub(super) registration_service: Arc<CapacityRegistrationService>,
     pub(super) merkle_tree: Arc<Mutex<Option<CapacityProofMerkleTree>>>,
     pub(super) initialized: Arc<Mutex<bool>>,
-    pub(super) cli: Arc<eld_client::facade::ChainClient>,
+    pub(super) cli: Arc<eld_app_client::facade::ChainClient>,
     pub(super) consensus_config: Arc<std::sync::Mutex<crate::config::ConsensusConfig>>,
     pub(super) protocol: ProtocolHandle,
 }
@@ -55,7 +55,7 @@ impl CapacityManager {
     pub fn new(
         config: CapacityConfig,
         capacity_validator_wallet_name: String,
-        cli: Arc<eld_client::facade::ChainClient>,
+        cli: Arc<eld_app_client::facade::ChainClient>,
         consensus_config: Arc<std::sync::Mutex<crate::config::ConsensusConfig>>,
         protocol: ProtocolHandle,
     ) -> Self {

@@ -1,4 +1,4 @@
-//! Node-local JSON config loading and validation (not part of `eld-client` public API).
+//! Node-local JSON config loading and validation (not part of `eld-app-client` public API).
 
 use eld_app_common::error::EldError;
 use serde::de::DeserializeOwned;

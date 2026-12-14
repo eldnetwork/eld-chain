@@ -24,7 +24,7 @@ actix-web = "=4.17.0"
 actix-http = "=3.19.0"
 chrono = "0.4.40"
 eld-app-common = { workspace = true }
-eld_client = { path = "../client", version = "0.0.1", package = "eld-client" }
+eld-app-client = { workspace = true }
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

@@ -9,14 +9,14 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
+use eld_app_client::api::rest::{
+    NamespaceListItem, NamespaceListPagination, NamespaceListResponse,
+    NamespaceNotRegisteredResponse, NamespaceRegisteredResponse,
+};
 use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
 use eld_app_common::{
     error::EldError,
     namespace::{normalize_namespace_slug, NamespaceRecord},
-};
-use eld_client::api::rest::{
-    NamespaceListItem, NamespaceListPagination, NamespaceListResponse,
-    NamespaceNotRegisteredResponse, NamespaceRegisteredResponse,
 };
 use serde::Deserialize;
 use std::sync::{Arc, Mutex};

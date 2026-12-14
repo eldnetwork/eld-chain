@@ -1,5 +1,5 @@
 name: Bug report
-description: Something wrong in eld-client, eld-node, or related crates
+description: Something wrong in eld-node, eld-cli, or related crates
 labels: ["bug"]
 body:
   - type: markdown
@@ -11,10 +11,11 @@ body:
     attributes:
       label: Crate
       options:
-        - eld-client
         - eld-node
         - eld-cli
         - eld-faucet
+        - eld-analytics
+        - eld-app-client (sibling)
         - eld-app-common (sibling)
         - workspace / CI
         - unsure

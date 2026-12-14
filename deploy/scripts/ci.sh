@@ -24,8 +24,15 @@ cargo build --workspace --all-targets --all-features
 step "cargo test --workspace --all-targets --all-features"
 cargo test --workspace --all-targets --all-features
 
+# Doc tests need a library target. This workspace is binary-only
+# (`eld-client` / `eld-common` live in sibling eld-tendermint-rs).
 step "cargo test --workspace --doc"
-cargo test --workspace --doc
+if cargo metadata --no-deps --format-version 1 \
+  | grep -q '"crate_types":\["lib"\]'; then
+  cargo test --workspace --doc
+else
+  printf 'skip: no library targets in workspace\n'
+fi
 
 step "cargo audit"
 if ! command -v cargo-audit >/dev/null 2>&1; then

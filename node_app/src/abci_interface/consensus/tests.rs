@@ -17,6 +17,7 @@ use abci::types::{
     RequestDeliverTx, RequestEndBlock, ValidatorUpdate,
 };
 use ed25519_dalek::SigningKey;
+use eld_app_client::config::ClientConfig;
 use eld_app_common::account::Account;
 use eld_app_common::address::Address;
 use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
@@ -27,7 +28,6 @@ use eld_app_common::nonce::Nonce;
 use eld_app_common::protocol_constants::ProtocolHandle;
 use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 use eld_app_common::validation::safe_deserialize_account_data;
-use eld_client::config::ClientConfig;
 use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 use std::sync::{Arc, Mutex, RwLock};
 use tempfile::TempDir;
@@ -64,7 +64,7 @@ fn mock_consensus_connection() -> ConsensusConnection<HybridStorage> {
         node_url: None,
         app_url: None,
     };
-    let cli = Arc::new(eld_client::facade::ChainClient::new(
+    let cli = Arc::new(eld_app_client::facade::ChainClient::new(
         cli_config,
         eld_app_common::fee::FeeConfig::default(),
     ));
@@ -811,7 +811,7 @@ fn in_process_harness() -> InProcessHarness {
     let rocksdb_storage = Arc::new(RocksDBStorage::new(rocksdb_dir.path()).expect("rocksdb"));
     let storage = Arc::new(HybridStorage::new(rocksdb_storage));
     let snapshot_manager = Arc::new(SnapshotManager::new(storage.clone()));
-    let cli = Arc::new(eld_client::facade::ChainClient::new(
+    let cli = Arc::new(eld_app_client::facade::ChainClient::new(
         dummy_client_config(),
         eld_app_common::fee::FeeConfig::default(),
     ));

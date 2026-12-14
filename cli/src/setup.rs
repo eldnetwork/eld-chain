@@ -1,11 +1,11 @@
 //! Load and save `eld-cli-config.json` without requiring a faucet address.
 
-use eld_app_common::error::{EldError, ErrorBuilder};
-use eld_client::api::abci::AbciHttpApi;
-use eld_client::config::ClientConfig;
-use eld_client::endpoint::{
+use eld_app_client::api::abci::AbciHttpApi;
+use eld_app_client::config::ClientConfig;
+use eld_app_client::endpoint::{
     normalize_http_base_url, resolve_faucet_request_url, resolve_node_base_url,
 };
+use eld_app_common::error::{EldError, ErrorBuilder};
 use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 use std::path::Path;

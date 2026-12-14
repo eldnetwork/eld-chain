@@ -19,6 +19,8 @@ use axum::{
 };
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
+use eld_app_client::api::rest::{PostMessageSubmitRequest, PostMessageSubmitResponse};
+use eld_app_client::facade::ChainClient;
 use eld_app_common::account::Account;
 use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
 use eld_app_common::coin::Coin;
@@ -33,8 +35,6 @@ use eld_app_common::pinboard::{
 };
 use eld_app_common::tx::{validate_post_message_user_signature, Payload, PostMessageTx, Tx, TxSig};
 use eld_app_common::Address;
-use eld_client::api::rest::{PostMessageSubmitRequest, PostMessageSubmitResponse};
-use eld_client::facade::ChainClient;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::sync::{Arc, Mutex};
@@ -853,7 +853,7 @@ mod tests {
         std::fs::write(&wallet_path, "[]").expect("empty wallets file");
         let cli = Arc::new(
             ChainClient::with_wallets(
-                eld_client::config::ClientConfig {
+                eld_app_client::config::ClientConfig {
                     node_host: "127.0.0.1".to_string(),
                     node_port: "26657".to_string(),
                     chain_id: "test-chain".to_string(),

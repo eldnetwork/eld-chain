@@ -1,10 +1,8 @@
 # Last matching pattern wins.
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-security/customizing-your-repository/about-code-owners
 
-# Wallet modules live as a directory in the node and as files in client.
+# Wallet modules in the node. Shared wallet-file helpers live in sibling eld-app-client.
 /node_app/src/wallet/ @GunnarKarlsson
-/client/src/wallet_store_config.rs @GunnarKarlsson
-/client/src/facade/wallets.rs @GunnarKarlsson
 
 # Capacity modules in the node. Shared capacity types live in sibling eld-app-common.
 /node_app/src/capacity/ @GunnarKarlsson

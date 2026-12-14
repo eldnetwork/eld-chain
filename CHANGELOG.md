@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **eld-chain** (this workspace: `eld-client`, `eld-cli`, `eld-faucet`, `eld-node`, `eld-analytics`) are documented here. Protocol types live in sibling `eld-app-common`.
+All notable changes to **eld-chain** (this workspace: `eld-cli`, `eld-faucet`, `eld-node`, `eld-analytics`) are documented here. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -24,14 +24,11 @@ Crates are unpublished (`publish = false`).
 ### Removed
 
 - Dependabot (`.github/dependabot.yml`).
-
-### Removed
-
 - `eld-common` (`common/`). Workspace crates depend on sibling `eld-app-common` directly (same public signatures as the former crate).
+- `eld-client` (`client/`). Workspace crates depend on sibling `eld-app-client` directly (same public signatures as the former crate).
 
 ### Changed
 
-- `eld-client` `api::abci`, `api::rest`, `config` (`ClientConfig`), `endpoint`, `facade` (`ChainClient`), `wallet_store_config`, and `time` live in sibling `eld-app-client` and are re-exported (same signatures). Sample config and usage examples live on that crate; the local `examples/` binaries and `config/config.json.example` were removed. Needs a tm-rs pin that includes that crate (and rustc 1.88 on that checkout).
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
 - `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. Callers path-dep sibling `eld-app-common` / proto (faucet/analytics images need the `eld_tm` build context).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
@@ -62,7 +59,7 @@ This is experimental: protocol constants are local-dev values, not mainnet econo
 
 - Workspace crates:
   - `eld-common` — protocol types, validation, `Wallet`, CADO, capacity proofs, pinboard/namespaces (later moved to sibling `eld-app-common`; this crate was removed).
-  - `eld-client` — Tendermint RPC, app REST, faucet, `ChainClient`, CWD config, wallet files ([client/CHANGELOG.md](client/CHANGELOG.md)).
+  - `eld-client` — Tendermint RPC, app REST, faucet, `ChainClient`, CWD config, wallet files (later moved to sibling `eld-app-client`; this crate was removed).
   - `eld-node` — Tendermint ABCI application (RocksDB, libp2p, Axum REST).
 - Local Docker Compose: single-node and 4-node stacks under `deploy/docker/local/`, plus start/stop scripts.
 - GHCR multi-arch release image (`linux/amd64`, `linux/arm64`) via `.github/workflows/eld-app-image.yml` on `v*.*.*` tags.

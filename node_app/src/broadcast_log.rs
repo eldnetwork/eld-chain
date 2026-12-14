@@ -1,6 +1,6 @@
-//! Log `broadcast_tx_commit` deliver_tx events (moved out of `eld-client`).
+//! Log `broadcast_tx_commit` deliver_tx events (lives in the node binary, not `eld-app-client`).
 
-use eld_client::api::abci::deliver_tx_events;
+use eld_app_client::api::abci::deliver_tx_events;
 use serde_json::Value;
 use tracing::info;
 

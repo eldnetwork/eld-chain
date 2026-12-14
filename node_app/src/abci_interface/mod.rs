@@ -45,7 +45,7 @@ where
     pub init_data: bool,
     pub ready_tx: Option<oneshot::Sender<()>>,
     pub capacity_manager: Arc<CapacityManager>,
-    pub cli: Arc<eld_client::facade::ChainClient>,
+    pub cli: Arc<eld_app_client::facade::ChainClient>,
     pub local_identity: Arc<RwLock<LocalNodeIdentity>>,
     pub committed_state: Arc<Mutex<AppState>>,
     pub current_state: Arc<Mutex<Option<AppState>>>,
@@ -240,8 +240,8 @@ mod tests {
     use crate::node_identity::LocalNodeIdentity;
     use crate::storage::hybrid_storage::HybridStorage;
     use crate::storage::rocksdb::RocksDBStorage;
+    use eld_app_client::config::ClientConfig;
     use eld_app_common::capacity::CapacityConfig;
-    use eld_client::config::ClientConfig;
     use std::collections::HashMap;
     use std::sync::RwLock;
     use tempfile::TempDir;
@@ -284,7 +284,7 @@ mod tests {
             node_url: None,
             app_url: None,
         };
-        let cli = Arc::new(eld_client::facade::ChainClient::new(
+        let cli = Arc::new(eld_app_client::facade::ChainClient::new(
             cli_config,
             eld_app_common::fee::FeeConfig::default(),
         ));
@@ -378,7 +378,7 @@ mod tests {
             node_url: None,
             app_url: None,
         };
-        let cli = Arc::new(eld_client::facade::ChainClient::new(
+        let cli = Arc::new(eld_app_client::facade::ChainClient::new(
             cli_config,
             eld_app_common::fee::FeeConfig::default(),
         ));

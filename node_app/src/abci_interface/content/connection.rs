@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use abci::async_api::Content;
 use abci::async_trait;
 use abci::types::{RequestContent, ResponseContent};
-use eld_client::facade::ChainClient;
+use eld_app_client::facade::ChainClient;
 
 use crate::app_state::AppState;
 use crate::capacity::capacity_manager::CapacityManager;
@@ -156,8 +156,8 @@ mod tests {
         let wallet_path = wallet_dir.path().join("wallets.json");
         std::fs::write(&wallet_path, wallets_json).expect("wallets");
         let cli = Arc::new(
-            eld_client::facade::ChainClient::with_wallets(
-                eld_client::config::ClientConfig {
+            eld_app_client::facade::ChainClient::with_wallets(
+                eld_app_client::config::ClientConfig {
                     node_host: "127.0.0.1".to_string(),
                     node_port: "26657".to_string(),
                     chain_id: "test-chain".to_string(),
@@ -204,8 +204,8 @@ mod tests {
             }),
             committed_state: Arc::new(Mutex::new(AppState::default())),
             local_identity: Arc::new(RwLock::new(LocalNodeIdentity::default())),
-            cli: Arc::new(eld_client::facade::ChainClient::new(
-                eld_client::config::ClientConfig {
+            cli: Arc::new(eld_app_client::facade::ChainClient::new(
+                eld_app_client::config::ClientConfig {
                     node_host: "127.0.0.1".to_string(),
                     node_port: "26657".to_string(),
                     chain_id: "test-chain".to_string(),

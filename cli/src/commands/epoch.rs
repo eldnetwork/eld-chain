@@ -1,6 +1,6 @@
+use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
 use eld_app_common::validator::ActiveValidatorsInfo;
-use eld_client::facade::ChainClient;
 
 use crate::output::OutputMode;
 

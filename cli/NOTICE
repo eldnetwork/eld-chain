@@ -1,7 +1,7 @@
 Eld chain — eld-cli
 Copyright (c) 2026 Eld network
 
-This binary depends on `eld-client` and `eld-app-common`. That stack includes a Coin type adapted from:
+This binary depends on `eld-app-client` and `eld-app-common`. That stack includes a Coin type adapted from:
 
 - rust-cardano (Input Output HK), MIT License
   https://github.com/input-output-hk/rust-cardano

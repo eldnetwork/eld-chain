@@ -31,9 +31,9 @@ use axum::{
     routing::{get, post},
     Router,
 };
+use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
 use eld_app_common::protocol_constants::ProtocolHandle;
-use eld_client::facade::ChainClient;
 use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
 

@@ -9,9 +9,9 @@ use args::{
     PinboardCommand, SubCommand, TxCommand, WalletCommand,
 };
 use clap::Parser;
+use eld_app_client::config::{ClientConfig, FeeConfig};
+use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
-use eld_client::config::{ClientConfig, FeeConfig};
-use eld_client::facade::ChainClient;
 use output::OutputMode;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
@@ -474,7 +474,7 @@ async fn dispatch_online(
         | SubCommand::PostPinboardMessage(post) => {
             commands::pinboard::post_message(
                 cli,
-                eld_client::api::rest::PinboardMessageParams {
+                eld_app_client::api::rest::PinboardMessageParams {
                     wallet_name: post.wallet_name,
                     file_path: post.file_path,
                     content_type: post.content_type,

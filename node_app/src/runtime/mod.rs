@@ -9,10 +9,10 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use eld_app_client::config::{DEFAULT_CONFIG_PATH, WALLETS_PATH};
+use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
-use eld_client::config::{DEFAULT_CONFIG_PATH, WALLETS_PATH};
-use eld_client::facade::ChainClient;
-use eld_client::logging::SanitizedLog;
+use eld_app_common::logging::SanitizedLog;
 use tokio::sync::{broadcast, oneshot};
 use tracing::info;
 

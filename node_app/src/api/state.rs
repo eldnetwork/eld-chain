@@ -7,8 +7,8 @@ use crate::indexer::TransactionIndexer;
 use crate::node_identity::LocalNodeIdentity;
 use crate::storage::rocksdb::RocksDBStorage;
 use axum::extract::FromRef;
+use eld_app_client::facade::ChainClient;
 use eld_app_common::protocol_constants::ProtocolHandle;
-use eld_client::facade::ChainClient;
 use std::sync::{Arc, Mutex, RwLock};
 use tokio::sync::RwLock as TokioRwLock;
 

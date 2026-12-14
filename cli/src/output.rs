@@ -2,6 +2,12 @@
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
+use eld_app_client::api::abci::{
+    deliver_tx_events, AbciInfoWrapper, SummaryHeader, SummaryValidatorSet,
+};
+use eld_app_client::api::rest::{NamespaceRegisteredResponse, PostMessageSubmitResponse};
+use eld_app_client::facade::NamespaceLookup;
+use eld_app_client::facade::SubmittedTx;
 use eld_app_common::account::Account;
 use eld_app_common::constants::cado::{
     PATH_PREFIX_ACCOUNT, PATH_PREFIX_ACCOUNT_CONTENT, PATH_PREFIX_APP_STATE_SNAPSHOT,
@@ -12,12 +18,6 @@ use eld_app_common::staking_account::StakingAccount;
 use eld_app_common::utils::json_number_array_as_bytes;
 use eld_app_common::validator::{ActiveValidatorsInfo, EpochInfo};
 use eld_app_common::wallet::Wallet;
-use eld_client::api::abci::{
-    deliver_tx_events, AbciInfoWrapper, SummaryHeader, SummaryValidatorSet,
-};
-use eld_client::api::rest::{NamespaceRegisteredResponse, PostMessageSubmitResponse};
-use eld_client::facade::NamespaceLookup;
-use eld_client::facade::SubmittedTx;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -929,11 +929,11 @@ pub(crate) fn cado(path: &str, response: &Value) -> Result<String, EldError> {
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
+    use eld_app_client::api::rest::PostMessageSubmitResponse;
+    use eld_app_client::facade::TxHash;
     use eld_app_common::coin::Coin;
     use eld_app_common::nonce::Nonce;
     use eld_app_common::Address;
-    use eld_client::api::rest::PostMessageSubmitResponse;
-    use eld_client::facade::TxHash;
     const ADDRESS: &str = "0x1234567890abcdef1234567890abcdef12345678";
 
     fn fixture_wallet() -> Wallet {
@@ -1009,7 +1009,7 @@ mod tests {
 
     #[test]
     fn summary_formatter_prints_header_fields() {
-        use eld_client::api::abci::{
+        use eld_app_client::api::abci::{
             SummaryBlockId, SummaryBlockParams, SummaryConsensusParams, SummaryEvidenceParams,
             SummaryHeader, SummaryPartSet, SummaryValidator, SummaryValidatorParams,
             SummaryValidatorSet, SummaryVersionParams,
