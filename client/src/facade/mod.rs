@@ -1,32 +1,5 @@
 //! High-level Eld client: [`ChainClient`], transaction results, and namespace lookup.
+//!
+//! Implementation lives in sibling [`eld_app_client`].
 
-mod accounts;
-mod cado;
-mod chain_client;
-mod epoch;
-mod namespace;
-mod pinboard;
-mod submitted_tx;
-mod summary;
-mod transactions;
-mod util;
-pub(crate) mod wallets;
-
-pub use chain_client::ChainClient;
-pub use namespace::NamespaceLookup;
-pub use submitted_tx::{SubmittedTx, TxHash};
-
-pub(crate) use accounts::{
-    get_abci_info, get_account, get_provider_id_for_capacity, get_staking_account,
-};
-pub(crate) use cado::{get_cado, list_cados};
-pub(crate) use epoch::{view_active_validators, view_epoch};
-pub(crate) use namespace::{add_namespace, get_namespace};
-pub(crate) use pinboard::{
-    get_content, pinboard_get_post, pinboard_list_by_tag, pinboard_list_by_wallet,
-    post_pinboard_message,
-};
-pub(crate) use summary::view_summary;
-pub(crate) use transactions::{
-    list_all_transactions, stake, submit_capacity_proof, transfer, unstake,
-};
+pub use eld_app_client::facade::{ChainClient, NamespaceLookup, SubmittedTx, TxHash};

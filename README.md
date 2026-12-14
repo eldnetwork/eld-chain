@@ -83,12 +83,12 @@ Protocol types: sibling [`eld-app-common`](https://github.com/eldnetwork/eld-ten
 
 [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (sibling `eld-tendermint-rs`) is the protocol library: addresses, coins, nonces, transactions and payloads, CADO paths, capacity-proof types (including on-disk `SlotAllocator`), pinboard and namespace types, signing `Wallet` identity, validation, constants, and errors.
 
-[`eld-client`](client/README.md) is the off-chain process library. Wire HTTP and `ClientConfig` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported here:
+[`eld-client`](client/README.md) is the off-chain process library. Wire HTTP, config, and `ChainClient` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported here:
 
 - `api::abci` — Tendermint RPC / ABCI (`AbciHttpApi`, queries, `broadcast_tx_commit`)
 - `api::rest` — node app REST (`AppApi` plus pinboard/namespace JSON DTOs) and the dev faucet
 - `config` / `endpoint` — CWD JSON (`ClientConfig`, `ClientSetup`) and URL resolution
-- `facade` — `ChainClient` and command wrappers that may use both stacks; `wallets.json` I/O at the crate root
+- `facade` / `wallet_store_config` — `ChainClient` and `wallets.json` path helpers
 
 Config loaders return `Result`; binaries can exit after they see an error.
 
