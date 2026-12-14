@@ -9,13 +9,14 @@ pub use eld_app_common::account;
 pub use eld_app_common::address;
 #[allow(missing_docs)]
 pub mod cado;
-#[allow(missing_docs)]
-pub mod capacity;
-pub mod capacity_challenge;
+/// Capacity proof helpers (owned by `eld-app-common`).
+pub use eld_app_common::capacity;
+/// Capacity challenge helpers (owned by `eld-app-common`).
+pub use eld_app_common::capacity_challenge;
 /// Capacity merkle root (owned by `eld-app-common`).
 pub use eld_app_common::capacity_merkle_root;
-#[allow(missing_docs)]
-pub mod capacity_proof;
+/// Capacity proof wire types (owned by `eld-app-common`).
+pub use eld_app_common::capacity_proof;
 /// Capacity seed (owned by `eld-app-common`).
 pub use eld_app_common::capacity_seed;
 /// Challenge id (owned by `eld-app-common`).
