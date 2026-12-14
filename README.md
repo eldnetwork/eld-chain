@@ -136,7 +136,7 @@ That runs the same checks as GitHub Actions: `cargo fmt --check`, Clippy, build,
 
 ## Configuration
 
-Binaries read endpoint and runtime settings from `config/config.json` (client fields are used by `eld-client`; the node also reads P2P, capacity, and indexer fields from the same file). See [`client/config/config.json.example`](client/config/config.json.example) for client fields.
+Binaries read endpoint and runtime settings from `config/config.json` (client fields are used by `eld-client`; the node also reads P2P, capacity, and indexer fields from the same file). See [`eld-app-client` config example](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/config/config.json.example) for client fields.
 
 Wallet files (`wallets/wallets.json`) hold unencrypted Ed25519 private keys; do not commit them. Sample non-secret configs live under `deploy/docker/local/`; do not add `p2p_keypair.json` or `wallets.json`.
 

@@ -2,7 +2,7 @@
 
 Types and helpers for talking to an [Eld](https://github.com/eldnetwork/eld-chain) node over its two HTTP surfaces: Tendermint RPC (ABCI) and the node app REST API.
 
-On-chain domain types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Wire HTTP, `ClientConfig`, wallet store paths, and `ChainClient` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported here. This crate keeps logging re-exports and examples. Experimental; not on crates.io yet (`publish = false`).
+On-chain domain types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Wire HTTP, `ClientConfig`, wallet store paths, and `ChainClient` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported here. This crate keeps logging re-exports for the eld-chain workspace. Experimental; not on crates.io yet (`publish = false`).
 
 ## Modules
 
@@ -25,6 +25,7 @@ On-chain domain types live in sibling [`eld-app-common`](https://github.com/eldn
 |---|---|
 | `config` | `ClientConfig`, `ClientSetup`, CWD JSON loading |
 | `wallet_store_config` | Paths and I/O for `wallets.json` |
+| `logging` | Re-exports of `eld-app-common` log sanitizers |
 
 ## Add to your project
 
@@ -46,7 +47,7 @@ Rust imports use the underscore crate name: `eld_client`.
 
 ## Quick start
 
-Point at a running node with `config/config.json` (copy [config/config.json.example](config/config.json.example)), then query chain state or submit a transfer:
+See the [`eld-app-client` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/README.md) for sample config (`config/config.json.example`) and rustdoc examples (query account, transfer). The same types are available via this crate’s re-exports:
 
 ```rust,no_run
 use eld_client::api::abci::AbciHttpApi;
@@ -56,13 +57,11 @@ use eld_app_common::fee::FeeConfig;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Low-level RPC: Tendermint / ABCI queries
     let config = ClientConfig::from_file("config/config.json")?;
     let abci = AbciHttpApi::new(config.get_node_url()?)?;
     let info = abci.get_latest_abci_info().await?;
     println!("block height {}", info.last_block_height);
 
-    // High-level facade: account lookup + signed transfer (needs wallets.json)
     let setup = get_client_setup()?;
     let client = ChainClient::with_wallets(setup.config, setup.fee_config, WALLETS_PATH)?;
     if let Some(account) = client
@@ -80,18 +79,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Runnable examples (from a directory with `config/config.json`):
-
-```sh
-cargo run -p eld-client --example query_account -- 0xYourAddress
-cargo run -p eld-client --example broadcast_transfer -- my-wallet 0xRecipient 1000
-```
-
-See [`examples/`](examples/) for full source.
-
 ## Config file
 
-Default path: `config/config.json`. Node binaries may share this file; keys such as `p2p_tcp_port` or `indexer` are ignored by the client library.
+Default path: `config/config.json`. Sample fields: [`eld-app-client` config example](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/config/config.json.example).
 
 | Field | Purpose |
 |---|---|
@@ -125,12 +115,11 @@ Hex and ID conventions: [`eld-app-common` README](https://github.com/eldnetwork/
 |---|---|
 | [CHANGELOG.md](CHANGELOG.md) | Crate release notes |
 | [TYPE_DESIGN.md](TYPE_DESIGN.md) | Pointer to `eld-app-common` hex/ID rules |
-| [config/config.json.example](config/config.json.example) | Sample client config |
-| [examples/](examples/) | `query_account`, `broadcast_transfer` |
+| [`eld-app-client` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-client/README.md) | Sample config and usage examples |
 
 ## Dependencies
 
-Always-on: `tendermint-rpc`, `reqwest`, `tokio`. Not feature-gated yet so downstream workspaces keep a single path dependency.
+Always-on: `eld-app-client`, `tendermint-rpc`, `reqwest`, `tokio`. Not feature-gated yet so downstream workspaces keep a single path dependency.
 
 ## License
 
