@@ -1,11 +1,11 @@
 //! Namespace registry HTTP types for namespace REST endpoints.
 //!
 //! Wire fields that are Eld account addresses stay as hex `String`s. Convert from
-//! [`eld_common::namespace::NamespaceRecord`]'s typed [`eld_common::address::Address`] only at
+//! [`eld_app_common::namespace::NamespaceRecord`]'s typed [`eld_app_common::address::Address`] only at
 //! these constructors.
 
-use eld_common::error::EldError;
-use eld_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
+use eld_app_common::error::EldError;
+use eld_app_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
 use serde::{Deserialize, Serialize};
 
 /// JSON body when the namespace is registered (`200`).
@@ -93,7 +93,7 @@ pub struct NamespaceListResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eld_common::address::Address;
+    use eld_app_common::address::Address;
 
     fn sample_record() -> NamespaceRecord {
         NamespaceRecord {

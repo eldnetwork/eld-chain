@@ -1,8 +1,8 @@
 use super::info::{payload_ok_info, QueryProcessorResult};
 use crate::app_state::AppState;
-use eld_common::address::Address;
-use eld_common::error::EldError;
-use eld_common::utils::to_json_string;
+use eld_app_common::address::Address;
+use eld_app_common::error::EldError;
+use eld_app_common::utils::to_json_string;
 use std::sync::{Arc, Mutex};
 
 pub(crate) fn process_capacity_provider_query(

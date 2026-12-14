@@ -2,10 +2,10 @@
 
 use std::sync::{Arc, RwLock};
 
-use eld_common::address::Address;
-use eld_common::error::EldError;
-use eld_common::wallet::Wallet;
-use eld_common::NodeId;
+use eld_app_common::address::Address;
+use eld_app_common::error::EldError;
+use eld_app_common::wallet::Wallet;
+use eld_app_common::NodeId;
 use serde::Serialize;
 use tendermint_rpc::{Client, HttpClient};
 use tracing::{info, warn};
@@ -192,7 +192,7 @@ pub async fn ensure_identity_from_status(
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
-    use eld_common::wallet::Wallet;
+    use eld_app_common::wallet::Wallet;
 
     const TM_RAW: &str = "8B81CC2BA41D4C29D0A0F90123396993491C3EA6";
     const TM_CANONICAL: &str = "0x8b81cc2ba41d4c29d0a0f90123396993491c3ea6";

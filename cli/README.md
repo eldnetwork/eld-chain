@@ -4,7 +4,7 @@
 
 `eld-cli` is the command-line client for an Eld node. It is a binary (`publish = false`), not a library.
 
-Parsing and printing live in this crate. Network calls, wallet files, and transaction signing go through [`eld-client`](../client/README.md) (`ChainClient`). Protocol types live in [`eld-common`](../common/README.md).
+Parsing and printing live in this crate. Network calls, wallet files, and transaction signing go through [`eld-client`](../client/README.md) (`ChainClient`). Protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common).
 
 Data goes to stdout. Warnings, errors, and logs go to stderr.
 

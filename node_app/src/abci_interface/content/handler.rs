@@ -5,9 +5,9 @@
 
 use std::time::UNIX_EPOCH;
 
-use eld_common::address::Address;
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::{CapacityMerkleRoot, ChallengeId};
+use eld_app_common::address::Address;
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::{CapacityMerkleRoot, ChallengeId};
 use eld_tendermint_proto::constants::MAX_BLOB_BYTES;
 use eld_tendermint_proto::content::{self, ContentPushAck, ContentResponse, Message};
 use prost::Message as ProstMessage;
@@ -223,7 +223,7 @@ where
     ) -> Option<Message> {
         let challenger = address_from(&msg.challenger)?;
         let provider = address_from(&msg.provider)?;
-        let Some(node_id) = eld_common::NodeId::from_slice(&msg.node_id).ok() else {
+        let Some(node_id) = eld_app_common::NodeId::from_slice(&msg.node_id).ok() else {
             error!(
                 challenge_id = %msg.challenge_id,
                 "capacity challenge response node id is not 20 bytes"
@@ -263,7 +263,7 @@ where
             .collect::<Option<Vec<_>>>()?;
         let provider_pubkey = hex::encode(&msg.provider_pubkey);
         let provider_signature = hex::encode(&msg.provider_signature);
-        if let Err(err) = eld_common::capacity_proof::verify_capacity_challenge_response(
+        if let Err(err) = eld_app_common::capacity_proof::verify_capacity_challenge_response(
             &msg.challenge_id,
             &provider,
             &challenger,
@@ -401,7 +401,7 @@ where
         &self,
         content_id: &str,
         blob: &[u8],
-    ) -> Result<(), eld_common::error::EldError> {
+    ) -> Result<(), eld_app_common::error::EldError> {
         match self.capacity.get_content_from_slots(content_id).await {
             Ok(Some(_)) => return Ok(()),
             Ok(None) => {}
@@ -421,7 +421,7 @@ where
         }
         let expires_at = UNIX_EPOCH
             .elapsed()
-            .map_err(|err| eld_common::error::EldError::StorageError {
+            .map_err(|err| eld_app_common::error::EldError::StorageError {
                 operation: "content_temp_blob_expiry".to_owned(),
                 details: err.to_string(),
             })?
@@ -442,7 +442,7 @@ where
             .is_some_and(|validator| validator.validator_address == *challenger)
     }
 
-    fn provider_node_id(&self, provider: &Address) -> Option<eld_common::NodeId> {
+    fn provider_node_id(&self, provider: &Address) -> Option<eld_app_common::NodeId> {
         let state = self
             .committed_state
             .lock()
@@ -519,7 +519,7 @@ fn challenge_params(msg: &content::CapacityChallenge) -> Option<CapacityProofGen
         expected_merkle_root: CapacityMerkleRoot::new(merkle_root),
         expiration_block: msg.expiration_block,
         timestamp: msg.timestamp,
-        node_id: eld_common::NodeId::from_slice(&msg.node_id).ok()?,
+        node_id: eld_app_common::NodeId::from_slice(&msg.node_id).ok()?,
     })
 }
 

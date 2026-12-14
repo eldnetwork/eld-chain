@@ -1,36 +1,28 @@
 # Contributing
 
-This repo is the Eld workspace: `eld-common` (`common/`), `eld-client` (`client/`), the CLI (`eld-cli` in `cli/`), the faucet (`eld-faucet` in `faucet/`), and the ABCI node (`eld-node` in `node_app/`). Crates are not on crates.io yet (`publish = false`).
+This repo is the Eld workspace: `eld-client` (`client/`), the CLI (`eld-cli` in `cli/`), the faucet (`eld-faucet` in `faucet/`), and the ABCI node (`eld-node` in `node_app/`). Protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Crates are not on crates.io yet (`publish = false`).
 
 ## Pull requests
 
-PRs must pass `./deploy/scripts/ci.sh` (fmt, Clippy with warnings denied, build, test including rustdoc, cargo audit, cargo deny, gitleaks).
-
-Treat changes to public types and functions as API changes: update crate READMEs, rustdoc, and examples when behavior or wire format shifts.
-
-Do not publish crates or flip `publish = true` unless that is the explicit goal of the PR.
-
-Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Report security issues through [SECURITY.md](SECURITY.md), not public issues.
+- Keep PRs focused. Prefer one concern per PR.
+- Run `./deploy/scripts/ci.sh` before opening a PR.
+- Update [CHANGELOG.md](CHANGELOG.md) under `[Unreleased]` when behavior or docs that operators/clients rely on change.
+- Do not commit wallets, `p2p_keypair.json`, or other secrets.
 
 ## Layout
 
-| Path | Package | Contents |
+| Directory | Package | Role |
 |---|---|---|
-| `common/` | `eld-common` | Protocol types, validation, `Wallet`, `SlotAllocator` |
-| `client/` | `eld-client` | Tendermint RPC, app REST, faucet HTTP, CWD config, `wallets.json` I/O, `ChainClient` |
-| `cli/` | `eld-cli` | Command-line client over `ChainClient` |
-| `faucet/` | `eld-faucet` | HTTP faucet binary |
-| `node_app/` | `eld-node` | ABCI node binary and server logic |
-| `deploy/` | — | CI script, local four-node Compose, Dockerfiles |
+| `client/` | `eld-client` | HTTP clients, config, wallet files, `ChainClient` |
+| `cli/` | `eld-cli` | Command-line client |
+| `faucet/` | `eld-faucet` | Dev faucet HTTP server |
+| `node_app/` | `eld-node` | ABCI application |
+| `analytics/` | `eld-analytics` | Disk / RPC metrics helper |
 
-Package names are hyphenated (`eld-common`, `eld-client`, `eld-cli`, `eld-faucet`, `eld-node`). Library imports use underscores (`eld_common`, `eld_client`). `eld-cli`, `eld-faucet`, and `eld-node` are binary-only.
+Package names are hyphenated (`eld-client`, `eld-cli`, `eld-faucet`, `eld-node`). Library imports use underscores (`eld_client`, `eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary-only.
 
-Each library crate directory includes `LICENSE`, `README.md`, and `NOTICE`. `eld-common` and `eld-client` also maintain `CHANGELOG.md`; hex/ID rules live in `common/TYPE_DESIGN.md`.
+Each library crate directory includes `LICENSE`, `README.md`, and `NOTICE` where third-party code needs it. `eld-client` maintains `CHANGELOG.md`; hex/ID rules live in the sibling [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions).
 
-## Documentation
+## Docs to update with code
 
-When changing public API or wire behavior, update the relevant crate README and, if IDs or hex rules change, [common/TYPE_DESIGN.md](common/TYPE_DESIGN.md). Node operator notes live in [node_app/README.md](node_app/README.md). Local cluster setup is documented in [deploy/README.md](deploy/README.md).
-
-## Code of conduct
-
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+When changing public API or wire behavior, update the relevant crate README and, if IDs or hex rules change, the [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions). Node operator notes live in [node_app/README.md](node_app/README.md). Local cluster setup is documented in [deploy/README.md](deploy/README.md).

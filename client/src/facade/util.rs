@@ -1,9 +1,9 @@
 //! Shared helpers for flow implementations.
 
 use super::ChainClient;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::nonce::Nonce;
-use eld_common::wallet::Wallet;
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::nonce::Nonce;
+use eld_app_common::wallet::Wallet;
 
 pub(crate) async fn require_wallet(
     client: &ChainClient,

@@ -11,12 +11,12 @@ use crate::errors::{
 };
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::{async_api::Mempool, async_trait, types::*};
-use eld_common::account::Account;
-use eld_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::protocol_constants::ProtocolHandle;
-use eld_common::tx::HasSender;
-use eld_common::tx::Tx;
-use eld_common::validation::safe_deserialize_account_data;
+use eld_app_common::account::Account;
+use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::protocol_constants::ProtocolHandle;
+use eld_app_common::tx::HasSender;
+use eld_app_common::tx::Tx;
+use eld_app_common::validation::safe_deserialize_account_data;
 use std::sync::{Arc, Mutex};
 use tracing::warn;
 
@@ -233,7 +233,7 @@ where
 
         // Validate dynamic fee
         let fee_config = protocol.fee_config();
-        let required_fee = match eld_common::fee::calculate_dynamic_fee(&tx, &fee_config) {
+        let required_fee = match eld_app_common::fee::calculate_dynamic_fee(&tx, &fee_config) {
             Ok(fee) => fee,
             Err(e) => {
                 warn!(
@@ -265,7 +265,7 @@ where
         };
 
         // Validate fee against required dynamic fee.
-        if !eld_common::fee::provided_fee_is_sufficient(
+        if !eld_app_common::fee::provided_fee_is_sufficient(
             provided_fee.amount(),
             required_fee.amount(),
         ) {
@@ -297,13 +297,13 @@ mod tests {
     use crate::storage::hybrid_storage::HybridStorage;
     use crate::storage::rocksdb::RocksDBStorage;
     use ed25519_dalek::SigningKey;
-    use eld_common::account::Account;
-    use eld_common::address::Address;
-    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-    use eld_common::coin::Coin;
-    use eld_common::fee::calculate_dynamic_fee;
-    use eld_common::nonce::Nonce;
-    use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
+    use eld_app_common::account::Account;
+    use eld_app_common::address::Address;
+    use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+    use eld_app_common::coin::Coin;
+    use eld_app_common::fee::calculate_dynamic_fee;
+    use eld_app_common::nonce::Nonce;
+    use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
     use tempfile::TempDir;
@@ -388,7 +388,7 @@ mod tests {
 
         let mempool = MempoolConnection::new(
             "test-chain".to_string(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             committed_state,
             storage,
         );
@@ -429,7 +429,7 @@ mod tests {
 
         let mempool = MempoolConnection::new(
             "test-chain".to_string(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             committed_state,
             storage,
         );
@@ -472,7 +472,7 @@ mod tests {
 
         let mempool = MempoolConnection::new(
             "test-chain".to_string(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             committed_state,
             storage,
         );
@@ -495,7 +495,7 @@ mod tests {
 
         let mempool = MempoolConnection::new(
             "test-chain".to_string(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             committed_state,
             storage,
         );

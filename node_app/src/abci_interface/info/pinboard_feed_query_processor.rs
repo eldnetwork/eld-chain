@@ -1,9 +1,9 @@
 use crate::abci_interface::info::info::{payload_ok_info, QueryProcessorResult};
 use crate::api::pagination::{PaginationParams, PrefixQueryOptions};
 use crate::storage::traits::{ConsensusConnectionStorage, PinboardGlobalFeedOrder};
-use eld_common::error::EldError;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::utils::to_json_string;
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::utils::to_json_string;
 use serde::Deserialize;
 use tracing::warn;
 

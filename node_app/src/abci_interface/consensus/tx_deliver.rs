@@ -4,7 +4,7 @@ use super::tx_processor::TransactionProcessor;
 use crate::errors::response_deliver_tx_error_validation_failed;
 use abci::types::ResponseDeliverTx;
 use async_trait::async_trait;
-use eld_common::tx::{PayloadInner, Tx, UnstakeTx};
+use eld_app_common::tx::{PayloadInner, Tx, UnstakeTx};
 
 /// Extension trait so a validated [`Tx`] can dispatch to [`TransactionProcessor`] (e.g. [`ConsensusConnection`](super::ConsensusConnection)).
 #[async_trait]

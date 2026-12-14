@@ -1,6 +1,6 @@
 use super::CapacityManager;
-use eld_common::capacity::slot_allocator::CONTENT_ID_NOT_IN_SLOT_MAP;
-use eld_common::error::EldError;
+use eld_app_common::capacity::slot_allocator::CONTENT_ID_NOT_IN_SLOT_MAP;
+use eld_app_common::error::EldError;
 use sha2::{Digest, Sha256};
 use tracing::{error, info};
 
@@ -13,7 +13,7 @@ impl CapacityManager {
         content_id: String,
         chunks: Vec<Vec<u8>>,
     ) -> Result<Vec<usize>, EldError> {
-        use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
+        use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
 
         info!(
             provider_id = %self.config.provider_id,

@@ -9,10 +9,10 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use eld_app_common::error::EldError;
 use eld_client::config::{DEFAULT_CONFIG_PATH, WALLETS_PATH};
 use eld_client::facade::ChainClient;
 use eld_client::logging::SanitizedLog;
-use eld_common::error::EldError;
 use tokio::sync::{broadcast, oneshot};
 use tracing::info;
 
@@ -28,7 +28,7 @@ use crate::storage::pinboard_prune::start_pinboard_prune_worker;
 use crate::storage::rocksdb::RocksDBStorage;
 use crate::storage::traits::ProtocolConstantsStorage;
 use crate::Args;
-use eld_common::protocol_constants::ProtocolHandle;
+use eld_app_common::protocol_constants::ProtocolHandle;
 
 pub(crate) async fn run(args: Args) -> Result<(), EldError> {
     let config_path = ConsensusConfig::resolve_path(args.config_path.clone());

@@ -1,7 +1,7 @@
 //! HTTP base URL resolution for CLI/node client configuration.
 
-use eld_common::error::EldError;
-use eld_common::validation::{validate_ip_or_hostname, validate_port};
+use eld_app_common::error::EldError;
+use eld_app_common::validation::{validate_ip_or_hostname, validate_port};
 use url::Url;
 
 const DEFAULT_SCHEME: &str = "http";
@@ -15,7 +15,7 @@ const DEFAULT_SCHEME: &str = "http";
 ///
 /// let url = normalize_http_base_url("http://127.0.0.1:26657")?;
 /// assert_eq!(url, "http://127.0.0.1:26657/");
-/// # Ok::<(), eld_common::error::EldError>(())
+/// # Ok::<(), eld_app_common::error::EldError>(())
 /// ```
 pub fn normalize_http_base_url(raw: &str) -> Result<String, EldError> {
     let trimmed = raw.trim();

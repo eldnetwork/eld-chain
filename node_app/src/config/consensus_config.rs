@@ -1,7 +1,7 @@
 use super::storage_limits::StorageLimits;
-use eld_common::account::Account;
-use eld_common::error::EldError;
-use eld_common::validation::{
+use eld_app_common::account::Account;
+use eld_app_common::error::EldError;
+use eld_app_common::validation::{
     validate_address, validate_chain_id, validate_ip_or_hostname, validate_port,
     validate_positive_integer,
 };
@@ -326,7 +326,7 @@ impl ConsensusConfig {
 }
 
 impl crate::config::loader::ConfigValidator for ConsensusConfig {
-    fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         self.validate()
     }
 }
@@ -337,7 +337,7 @@ impl crate::config::loader::ConfigLoadable for ConsensusConfig {}
 mod tests {
     use super::*;
     use crate::config::FeeConfig;
-    use eld_common::constants::test::MOCK_CHAIN_ID;
+    use eld_app_common::constants::test::MOCK_CHAIN_ID;
     use std::fs;
     use tempfile::NamedTempFile;
 

@@ -3,7 +3,7 @@
 use abci::types::{Event, EventAttribute};
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde_json::Value;
 
 /// Committed transaction fields needed by the indexer from Tendermint `/tx`.

@@ -17,12 +17,12 @@ use crate::errors::{
 };
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::*;
-use eld_common::account::Account;
-use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::error::EldError;
-use eld_common::tx::HasSender;
-use eld_common::tx::Tx;
-use eld_common::validation::{
+use eld_app_common::account::Account;
+use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::error::EldError;
+use eld_app_common::tx::HasSender;
+use eld_app_common::tx::Tx;
+use eld_app_common::validation::{
     self, validate_hex_string, validate_json_string, validate_transaction_structure,
 };
 use tracing::{error, info, warn};
@@ -154,7 +154,7 @@ where
 
         // Validate dynamic fee
         let fee_config = self.protocol_constants().fee_config();
-        let required_fee = match eld_common::fee::calculate_dynamic_fee(&tx, &fee_config) {
+        let required_fee = match eld_app_common::fee::calculate_dynamic_fee(&tx, &fee_config) {
             Ok(fee) => fee,
             Err(e) => {
                 handle_recoverable_eld_error(EldError::TransactionError {
@@ -174,7 +174,7 @@ where
             }
         };
 
-        if !eld_common::fee::provided_fee_is_sufficient(
+        if !eld_app_common::fee::provided_fee_is_sufficient(
             provided_fee.amount(),
             required_fee.amount(),
         ) {
@@ -327,7 +327,7 @@ where
         }
 
         let mut response = tx.process(self).await;
-        if let Some(gas) = eld_common::fee::estimated_gas_usage(&tx)
+        if let Some(gas) = eld_app_common::fee::estimated_gas_usage(&tx)
             .ok()
             .and_then(|gas| i64::try_from(gas).ok())
         {

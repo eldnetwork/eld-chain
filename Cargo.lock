@@ -1083,8 +1083,8 @@ dependencies = [
  "bincode",
  "clap",
  "ed25519-dalek",
+ "eld-app-common",
  "eld-client",
- "eld-common",
  "hex",
  "serde",
  "serde_json",
@@ -1102,7 +1102,7 @@ dependencies = [
  "base64 0.22.1",
  "bincode",
  "ed25519-dalek",
- "eld-common",
+ "eld-app-common",
  "hex",
  "rand 0.9.5",
  "reqwest 0.12.28",
@@ -1119,15 +1119,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "eld-common"
-version = "0.0.1"
-dependencies = [
- "abci-rs",
- "eld-app-common",
- "tendermint",
-]
-
-[[package]]
 name = "eld-faucet"
 version = "0.0.3"
 dependencies = [
@@ -1135,8 +1126,8 @@ dependencies = [
  "actix-http",
  "actix-web",
  "chrono",
+ "eld-app-common",
  "eld-client",
- "eld-common",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1160,8 +1151,8 @@ dependencies = [
  "chrono",
  "clap",
  "ed25519-dalek",
+ "eld-app-common",
  "eld-client",
- "eld-common",
  "eld-tendermint-proto",
  "futures-util",
  "hash-db",

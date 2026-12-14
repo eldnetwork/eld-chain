@@ -6,8 +6,8 @@
 //! Failures stay on this thread and never enter ABCI.
 
 use crate::indexer::TransactionIndexer;
+use eld_app_common::error::EldError;
 use eld_client::api::abci::AbciHttpApi;
-use eld_common::error::EldError;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::time::Duration;

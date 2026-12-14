@@ -5,14 +5,14 @@
 
 use super::committed_cado_cache::CommittedCadoCache;
 use super::AppState;
-use eld_common::address::Address;
-use eld_common::cado::CadoBody;
-use eld_common::coin::Coin;
-use eld_common::error::EldError;
-use eld_common::namespace::NamespaceRecord;
-use eld_common::node_id::NodeId;
-use eld_common::public_key::PublicKey;
-use eld_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo, ValidatorInfo};
+use eld_app_common::address::Address;
+use eld_app_common::cado::CadoBody;
+use eld_app_common::coin::Coin;
+use eld_app_common::error::EldError;
+use eld_app_common::namespace::NamespaceRecord;
+use eld_app_common::node_id::NodeId;
+use eld_app_common::public_key::PublicKey;
+use eld_app_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo, ValidatorInfo};
 use eld_tendermint_proto::types::{
     AppActiveCapacityValidator, AppCapacityValidator, AppFailedProofCount, AppNamespace,
     AppStateRecord, AppValidator,
@@ -410,8 +410,8 @@ fn active_capacity_from_proto(
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
-    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
-    use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
+    use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
+    use eld_app_common::constants::cado::PATH_PREFIX_ACCOUNT;
 
     /// App state shaped like production at a frontier: CADOs, validators, and
     /// every envelope field that `calculate_app_hash` includes.

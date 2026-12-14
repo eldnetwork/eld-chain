@@ -2,8 +2,8 @@
 
 use crate::wallet_store_config::WalletStoreConfig;
 use ed25519_dalek::SigningKey;
-use eld_common::error::EldError;
-use eld_common::wallet::Wallet;
+use eld_app_common::error::EldError;
+use eld_app_common::wallet::Wallet;
 use rand::RngCore;
 use serde_json;
 use std::fs;

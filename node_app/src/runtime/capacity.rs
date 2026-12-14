@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 
+use eld_app_common::capacity::CapacityConfig;
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolHandle;
 use eld_client::facade::ChainClient;
-use eld_common::capacity::CapacityConfig;
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolHandle;
 use tracing::{error, info};
 
 use crate::capacity::capacity_manager::CapacityManager;

@@ -1,9 +1,9 @@
-use eld_client::api::rest::PinboardMessageParams;
-use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
-use eld_common::pinboard::{
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::{
     pinboard_eld_post_cado_path, pinboard_tag_query_path, pinboard_wallet_query_path,
 };
+use eld_client::api::rest::PinboardMessageParams;
+use eld_client::facade::ChainClient;
 use std::path::Path;
 
 use crate::output::OutputMode;

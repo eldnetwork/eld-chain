@@ -1,5 +1,5 @@
-use eld_common::cado::is_infrastructure_cado_path;
-use eld_common::cado::CadoBody;
+use eld_app_common::cado::is_infrastructure_cado_path;
+use eld_app_common::cado::CadoBody;
 use patricia_tree::PatriciaMap;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -143,9 +143,9 @@ impl Default for CommittedCadoCache {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eld_common::cado::CADOMetadata;
-    use eld_common::cado::CadoType;
-    use eld_common::constants::cado::{PATH_PREFIX_ACCOUNT, PATH_PREFIX_CONTENT_MANIFEST};
+    use eld_app_common::cado::CADOMetadata;
+    use eld_app_common::cado::CadoType;
+    use eld_app_common::constants::cado::{PATH_PREFIX_ACCOUNT, PATH_PREFIX_CONTENT_MANIFEST};
 
     fn create_test_cado(data: &[u8], owner: &str) -> CadoBody {
         CadoBody::mutable_new(data.to_vec(), CADOMetadata::new(CadoType::Account, owner))
@@ -232,7 +232,7 @@ mod tests {
     #[test]
     fn without_infrastructure_strips_snapshot_paths() {
         use crate::app_state::latest_app_state_snapshot_path;
-        use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
+        use eld_app_common::constants::cado::PATH_PREFIX_ACCOUNT;
 
         let mut cache = CommittedCadoCache::new();
         let account_path = format!(

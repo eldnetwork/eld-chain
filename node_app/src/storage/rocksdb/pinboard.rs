@@ -1,8 +1,8 @@
 use crate::api::pagination::{PaginatedResult, PrefixQueryOptions};
 use crate::storage::traits::{PinboardGcMetrics, PinboardGlobalFeedOrder, PinboardStorage};
-use eld_common::error::EldError;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::tx::canonicalize_post_message_tags;
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::tx::canonicalize_post_message_tags;
 use rocksdb::Transaction;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -521,7 +521,7 @@ impl PinboardStorage for RocksDBStorage {
         // Secondary key for custom-namespace posts (same payload; enables GET by /@ns/message_id).
         if let Some(namespace) = meta.namespace.as_ref() {
             let path_key =
-                eld_common::pinboard::pinboard_namespace_content_path(namespace, message_id);
+                eld_app_common::pinboard::pinboard_namespace_content_path(namespace, message_id);
             tx.put_cf(self.pinboard_meta_cf()?, path_key.as_bytes(), bytes)
                 .map_err(|e| EldError::StorageError {
                     operation: "put_pinboard_metadata_namespace_path_with_tx".to_string(),
@@ -738,7 +738,7 @@ impl RocksDBStorage {
         )?;
         if let Some(namespace) = meta.namespace.as_ref() {
             let path_key =
-                eld_common::pinboard::pinboard_namespace_content_path(namespace, message_id);
+                eld_app_common::pinboard::pinboard_namespace_content_path(namespace, message_id);
             delete_pinboard_cf(
                 &tx,
                 self.pinboard_meta_cf()?,

@@ -19,20 +19,22 @@ use axum::{
 };
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use eld_client::api::rest::{PostMessageSubmitRequest, PostMessageSubmitResponse};
-use eld_client::facade::ChainClient;
-use eld_common::account::Account;
-use eld_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::coin::Coin;
-use eld_common::constants::{abci_query, cado};
-use eld_common::fee::calculate_dynamic_fee;
-use eld_common::namespace::{resolve_optional_namespace, validate_namespace_upload_authorization};
-use eld_common::pinboard::{
+use eld_app_common::account::Account;
+use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::coin::Coin;
+use eld_app_common::constants::{abci_query, cado};
+use eld_app_common::fee::calculate_dynamic_fee;
+use eld_app_common::namespace::{
+    resolve_optional_namespace, validate_namespace_upload_authorization,
+};
+use eld_app_common::pinboard::{
     parse_pinboard_namespace_content_path, path_uses_eld_pinboard_lookup,
     pinboard_namespace_content_path, pinboard_response_cado_path, PinboardMessageMetadata,
 };
-use eld_common::tx::{validate_post_message_user_signature, Payload, PostMessageTx, Tx, TxSig};
-use eld_common::Address;
+use eld_app_common::tx::{validate_post_message_user_signature, Payload, PostMessageTx, Tx, TxSig};
+use eld_app_common::Address;
+use eld_client::api::rest::{PostMessageSubmitRequest, PostMessageSubmitResponse};
+use eld_client::facade::ChainClient;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::sync::{Arc, Mutex};
@@ -789,10 +791,10 @@ mod tests {
     use super::*;
     use crate::capacity::capacity_manager::CapacityManager;
     use crate::storage::traits::PinboardStorage;
-    use eld_common::capacity::CapacityConfig;
-    use eld_common::constants::{abci_query, cado};
-    use eld_common::pinboard::{pinboard_eld_post_cado_path, PinboardMessageMetadata};
-    use eld_common::Address;
+    use eld_app_common::capacity::CapacityConfig;
+    use eld_app_common::constants::{abci_query, cado};
+    use eld_app_common::pinboard::{pinboard_eld_post_cado_path, PinboardMessageMetadata};
+    use eld_app_common::Address;
 
     #[test]
     fn test_current_committed_height_from_app_state() {
@@ -833,7 +835,7 @@ mod tests {
 
     #[test]
     fn test_path_uses_eld_pinboard_lookup_branches() {
-        use eld_common::pinboard::path_uses_eld_pinboard_lookup;
+        use eld_app_common::pinboard::path_uses_eld_pinboard_lookup;
 
         assert!(path_uses_eld_pinboard_lookup(
             "/@eld/pinboard/post/0x1111111111111111111111111111111111111111/msg1"
@@ -863,7 +865,7 @@ mod tests {
                     node_url: None,
                     app_url: None,
                 },
-                eld_common::fee::FeeConfig::default(),
+                eld_app_common::fee::FeeConfig::default(),
                 wallet_path,
             )
             .expect("test ChainClient"),
@@ -889,7 +891,7 @@ mod tests {
             "capacity".to_string(),
             cli,
             consensus_config,
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
         ));
 
         let wallet =

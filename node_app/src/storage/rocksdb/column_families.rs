@@ -1,7 +1,7 @@
 use rocksdb::{ColumnFamily, ColumnFamilyDescriptor, Options};
 
 use super::RocksDBStorage;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 
 /// Column families whose SST bytes are counted as pinboard payload storage in admin stats.
 pub(super) const PINBOARD_BLOB_CF_NAMES: &[&str] = &["pinboard_temp_blobs"];

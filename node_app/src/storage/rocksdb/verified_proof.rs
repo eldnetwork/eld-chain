@@ -1,4 +1,4 @@
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use rocksdb::Transaction;
 
 use super::keys::DUMMY_ROCKSDB_PAYLOAD;

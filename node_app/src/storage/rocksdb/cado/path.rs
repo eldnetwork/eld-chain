@@ -1,9 +1,9 @@
-use eld_common::cado::CadoPath;
-use eld_common::constants::cado::{
+use eld_app_common::cado::CadoPath;
+use eld_app_common::constants::cado::{
     ALLOWED_SCOPES, MAX_PATH_LENGTH, MAX_PREFIX_LENGTH, TYPE_ACCOUNT, TYPE_STAKING_ACCOUNT,
     TYPE_STORAGE_STAKING_ACCOUNT, VALID_TYPES,
 };
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use tracing::{debug, warn};
 
 use super::super::RocksDBStorage;
@@ -162,8 +162,8 @@ impl RocksDBStorage {
                     details: format!("Invalid address format for {type_}"),
                 });
             }
-        } else if type_ == eld_common::constants::cado::TYPE_NAMESPACE {
-            eld_common::namespace::validate_namespace_slug(name)?;
+        } else if type_ == eld_app_common::constants::cado::TYPE_NAMESPACE {
+            eld_app_common::namespace::validate_namespace_slug(name)?;
         } else {
             // For other types, validate as hex
             if !name.starts_with("0x")

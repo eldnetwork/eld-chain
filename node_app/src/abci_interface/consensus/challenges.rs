@@ -1,10 +1,10 @@
 use super::connection::ConsensusConnection;
 use crate::app_state::AppState;
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::address::Address;
-use eld_common::capacity_challenge::{compute_challenge_id, select_challenge_chunk_indices};
-use eld_common::error::EldError;
-use eld_common::NodeId;
+use eld_app_common::address::Address;
+use eld_app_common::capacity_challenge::{compute_challenge_id, select_challenge_chunk_indices};
+use eld_app_common::error::EldError;
+use eld_app_common::NodeId;
 use eld_tendermint_proto::content::CapacityChallenge;
 use tracing::{info, warn};
 

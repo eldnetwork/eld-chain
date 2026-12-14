@@ -4,16 +4,16 @@ use crate::storage::traits::{
     EpochRecordListOrder, PinboardGlobalFeedOrder, PinboardStorage, SnapshotChunk,
     SnapshotMetadata, SnapshotStorage, SnapshotStorageTestExt,
 };
-use eld_common::address::Address;
-use eld_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::constants::cado::{
+use eld_app_common::address::Address;
+use eld_app_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::constants::cado::{
     PATH_PREFIX_ACCOUNT, PATH_PREFIX_APP_STATE_TIP, PATH_PREFIX_CADO_MAP,
     PATH_PREFIX_CHUNK_REFERENCE, PATH_PREFIX_OTHER_SCOPE, PATH_PREFIX_SNAPSHOT_CHUNK,
     PATH_PREFIX_SNAPSHOT_METADATA, PATH_PREFIX_STAKING_ACCOUNT, PATH_PREFIX_TEST_SCOPE,
     SCOPE_PUBLIC, SCOPE_TEST, SCOPE_USER, TYPE_CADO_MAP, TYPE_CONTENT_MANIFEST,
     TYPE_SNAPSHOT_CHUNK,
 };
-use eld_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::pinboard::PinboardMessageMetadata;
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 
@@ -50,7 +50,7 @@ fn test_snapshot_metadata(
 }
 
 fn put_test_protocol_constants(storage: &RocksDBStorage) {
-    use eld_common::protocol_constants::{GenesisAppState, ProtocolConstants};
+    use eld_app_common::protocol_constants::{GenesisAppState, ProtocolConstants};
 
     let bytes = serde_json::to_vec(&GenesisAppState {
         protocol_constants: ProtocolConstants::local_dev(),
@@ -63,8 +63,8 @@ fn put_test_protocol_constants(storage: &RocksDBStorage) {
 
 fn put_test_epoch_record(storage: &RocksDBStorage, epoch: i64) {
     use crate::app_state::latest_epoch_record_path;
-    use eld_common::cado::{epoch_record_path_name, CADOMetadata, CadoPathKey, CadoType};
-    use eld_common::validator::EpochRecord;
+    use eld_app_common::cado::{epoch_record_path_name, CADOMetadata, CadoPathKey, CadoType};
+    use eld_app_common::validator::EpochRecord;
 
     let name = epoch_record_path_name(epoch).expect("epoch name");
     let path = CadoPath::new(CadoType::EpochRecord, CadoPathKey::Name(&name)).expect("epoch path");
@@ -91,7 +91,7 @@ fn put_test_epoch_record(storage: &RocksDBStorage, epoch: i64) {
 
 #[test]
 fn delete_all_persisted_state_keeping_protocol_constants_wipes_cados() {
-    use eld_common::protocol_constants::ProtocolConstants;
+    use eld_app_common::protocol_constants::ProtocolConstants;
 
     let storage = create_test_storage();
     put_test_protocol_constants(&storage);
@@ -309,7 +309,7 @@ fn test_pinboard_metadata_roundtrip_and_indexes() {
 
 #[test]
 fn test_pinboard_namespace_secondary_path_key() {
-    use eld_common::pinboard::pinboard_namespace_content_path;
+    use eld_app_common::pinboard::pinboard_namespace_content_path;
 
     let storage = create_test_storage();
     let addr = Address::parse_hex_str("0x0123456789abcdef0123456789abcdef01234567").unwrap();
@@ -468,7 +468,7 @@ fn assert_pin_indexes(storage: &RocksDBStorage, meta: &PinboardMessageMetadata, 
         RocksDBStorage::pinboard_commit_index_key(meta.committed_height, &meta.message_id);
     let expiry_key =
         RocksDBStorage::pinboard_expiry_index_key(meta.expires_height, &meta.message_id);
-    let path_key = eld_common::pinboard::pinboard_namespace_content_path(
+    let path_key = eld_app_common::pinboard::pinboard_namespace_content_path(
         meta.namespace.as_deref().unwrap(),
         &meta.message_id,
     );
@@ -1621,8 +1621,8 @@ fn test_block_pos_chron_desc_order_newest_first_and_continuation_tuple() {
     use crate::indexer::TransactionStatus;
     use crate::storage::traits::TransactionIndexerStorage;
     use ed25519_dalek::SigningKey;
-    use eld_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
-    use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
+    use eld_app_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
+    use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 
     fn transfer_tx_fixture(signing_key: &SigningKey, nonce: u32) -> Tx {
         let verifying_key = signing_key.verifying_key();
@@ -1690,8 +1690,8 @@ fn test_index_transaction_stores_response_events() {
     use crate::storage::traits::TransactionIndexerStorage;
     use abci::types::{Event, EventAttribute};
     use ed25519_dalek::SigningKey;
-    use eld_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
-    use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
+    use eld_app_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
+    use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 
     let storage = create_test_storage();
     let secret = SigningKey::from_bytes(&[13u8; 32]);
@@ -1800,12 +1800,12 @@ fn test_index_verified_proof_success_bumps_global_rollup() {
     use crate::indexer::TransactionStatus;
     use crate::storage::traits::TransactionIndexerStorage;
     use ed25519_dalek::SigningKey;
-    use eld_common::constants::test::MOCK_CHAIN_ID;
+    use eld_app_common::constants::test::MOCK_CHAIN_ID;
     const VERIFIED_PROOF_REWARD_BASE_AMOUNT: u128 = 1000;
-    use eld_common::tx::{CapacityProofTx, Payload, Tx, TxPublicKey, TxSig};
+    use eld_app_common::tx::{CapacityProofTx, Payload, Tx, TxPublicKey, TxSig};
 
     fn verified_proof_tx_fixture(signing_key: &SigningKey, nonce: u32) -> Tx {
-        use eld_common::capacity_proof::{ChunkProof, SlotState};
+        use eld_app_common::capacity_proof::{ChunkProof, SlotState};
 
         let verifying_key = signing_key.verifying_key();
         let sender = Address::from_public_key(&verifying_key).unwrap();
@@ -1872,11 +1872,11 @@ fn test_index_verified_proof_failed_does_not_bump_global_rollup() {
     use crate::indexer::TransactionStatus;
     use crate::storage::traits::TransactionIndexerStorage;
     use ed25519_dalek::SigningKey;
-    use eld_common::constants::test::MOCK_CHAIN_ID;
-    use eld_common::tx::{CapacityProofTx, Payload, Tx, TxPublicKey, TxSig};
+    use eld_app_common::constants::test::MOCK_CHAIN_ID;
+    use eld_app_common::tx::{CapacityProofTx, Payload, Tx, TxPublicKey, TxSig};
 
     fn verified_proof_tx_fixture(signing_key: &SigningKey, nonce: u32) -> Tx {
-        use eld_common::capacity_proof::{ChunkProof, SlotState};
+        use eld_app_common::capacity_proof::{ChunkProof, SlotState};
 
         let verifying_key = signing_key.verifying_key();
         let sender = Address::from_public_key(&verifying_key).unwrap();
@@ -1934,8 +1934,8 @@ fn test_prune_indexed_data_between_keeps_genesis_and_is_idempotent() {
     use crate::storage::traits::TransactionIndexerStorage;
     use abci::types::{Event, EventAttribute};
     use ed25519_dalek::SigningKey;
-    use eld_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
-    use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
+    use eld_app_common::constants::{protocol::DEFAULT_TX_FEE, test::MOCK_CHAIN_ID};
+    use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 
     fn transfer_tx_fixture(signing_key: &SigningKey, nonce: u32) -> Tx {
         let verifying_key = signing_key.verifying_key();
@@ -2019,8 +2019,8 @@ fn test_prune_indexed_data_between_keeps_genesis_and_is_idempotent() {
 fn prune_indexed_data_between_deletes_epochs_inside_the_window() {
     use crate::app_state::latest_epoch_record_path;
     use crate::storage::traits::TransactionIndexerStorage;
-    use eld_common::cado::epoch_record_path_name;
-    use eld_common::protocol_constants::{GenesisAppState, ProtocolConstants};
+    use eld_app_common::cado::epoch_record_path_name;
+    use eld_app_common::protocol_constants::{GenesisAppState, ProtocolConstants};
 
     let epoch_path = |epoch: i64| {
         let name = epoch_record_path_name(epoch).expect("name");

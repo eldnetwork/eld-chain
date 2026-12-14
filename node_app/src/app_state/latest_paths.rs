@@ -1,7 +1,7 @@
 //! Fixed `/@eld/.../LATEST` CADO paths, built once.
 
-use eld_common::cado::{CadoPath, CadoPathKey, CadoType};
-use eld_common::constants::cado::LATEST;
+use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
+use eld_app_common::constants::cado::LATEST;
 use std::sync::OnceLock;
 
 fn static_latest_path(ty: CadoType) -> &'static CadoPath {

@@ -1,7 +1,7 @@
 use super::namespace::{NamespaceNotRegisteredResponse, NamespaceRegisteredResponse};
 use super::pinboard::{PostMessageSubmitRequest, PostMessageSubmitResponse};
-use eld_common::cado::CadoBody;
-use eld_common::error::EldError;
+use eld_app_common::cado::CadoBody;
+use eld_app_common::error::EldError;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;

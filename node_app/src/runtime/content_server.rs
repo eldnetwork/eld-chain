@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolHandle;
 use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolHandle;
 use tokio::net::TcpListener;
 use tracing::{error, info};
 

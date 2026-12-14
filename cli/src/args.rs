@@ -1,8 +1,8 @@
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use eld_common::coin::Coin;
-use eld_common::error::EldError;
-use eld_common::tx::validate_post_message_content_type;
-use eld_common::Address;
+use eld_app_common::coin::Coin;
+use eld_app_common::error::EldError;
+use eld_app_common::tx::validate_post_message_content_type;
+use eld_app_common::Address;
 use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
@@ -457,7 +457,7 @@ fn parse_content_type(raw: &str) -> Result<String, EldError> {
     Ok(raw.trim().to_string())
 }
 
-/// Spellings used for pinboard visibility in this repo. `eld-common` stores the field as a
+/// Spellings used for pinboard visibility in this repo. `eld-app-common` stores the field as a
 /// free-form string and has no visibility enum.
 const PINBOARD_VISIBILITY: &[&str] = &["Public", "public"];
 

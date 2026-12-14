@@ -1,7 +1,7 @@
 use crate::errors::handle_fatal_eld_error;
 use crate::storage::rate_limiter::PrefixQueryRateLimiter;
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolConstants;
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolConstants;
 use rocksdb::{Options, Transaction, TransactionDB, TransactionDBOptions};
 use std::path::Path;
 use std::sync::Mutex;

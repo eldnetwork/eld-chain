@@ -98,11 +98,11 @@ mod tests {
 
     use abci::async_api::Content;
     use abci::types::RequestContent;
-    use eld_common::address::Address;
-    use eld_common::capacity::{CapacityConfig, Slot, SlotMap};
-    use eld_common::capacity_proof::SlotState;
-    use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-    use eld_common::error::EldError;
+    use eld_app_common::address::Address;
+    use eld_app_common::capacity::{CapacityConfig, Slot, SlotMap};
+    use eld_app_common::capacity_proof::SlotState;
+    use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+    use eld_app_common::error::EldError;
     use eld_tendermint_proto::content::{self, ContentPush, ContentRequest, Message};
     use prost::Message as ProstMessage;
     use sha2::{Digest, Sha256};
@@ -169,7 +169,7 @@ mod tests {
                     node_url: None,
                     app_url: None,
                 },
-                eld_common::fee::FeeConfig::default(),
+                eld_app_common::fee::FeeConfig::default(),
                 wallet_path,
             )
             .expect("client"),
@@ -192,7 +192,7 @@ mod tests {
                 accounts: HashMap::new(),
                 storage_limits: crate::config::StorageLimits::default(),
             })),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
         ))
     }
 
@@ -217,7 +217,7 @@ mod tests {
                     node_url: None,
                     app_url: None,
                 },
-                eld_common::fee::FeeConfig::default(),
+                eld_app_common::fee::FeeConfig::default(),
             )),
         })
     }

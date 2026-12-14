@@ -3,7 +3,7 @@ use crate::errors::handle_recoverable_eld_error;
 use crate::node_identity::ensure_identity_from_status;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::*;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use tracing::info;
 
 impl<S> ConsensusConnection<S>

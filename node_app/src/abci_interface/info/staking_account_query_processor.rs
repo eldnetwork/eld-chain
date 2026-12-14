@@ -1,11 +1,11 @@
 use super::info::{payload_ok, payload_ok_info, QueryProcessorResult};
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::address::Address;
-use eld_common::cado::CadoType;
-use eld_common::cado::{CadoPath, CadoPathKey};
-use eld_common::error::EldError;
-use eld_common::staking_account::StakingAccount;
-use eld_common::utils::to_json_string;
+use eld_app_common::address::Address;
+use eld_app_common::cado::CadoType;
+use eld_app_common::cado::{CadoPath, CadoPathKey};
+use eld_app_common::error::EldError;
+use eld_app_common::staking_account::StakingAccount;
+use eld_app_common::utils::to_json_string;
 
 pub(crate) fn process_staking_account_query<S>(
     storage: &S,

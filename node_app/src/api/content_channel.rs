@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use eld_common::{Address, NodeId};
+use eld_app_common::{Address, NodeId};
 use eld_tendermint_proto::content::CapacityChallenge;
 use serde_json::Value;
 use tracing::{info, warn};
@@ -438,9 +438,9 @@ async fn rpc_timeout(
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
-    use eld_common::coin::Coin;
-    use eld_common::public_key::PublicKey;
-    use eld_common::validator::CapacityValidatorInfo;
+    use eld_app_common::coin::Coin;
+    use eld_app_common::public_key::PublicKey;
+    use eld_app_common::validator::CapacityValidatorInfo;
     use sha2::{Digest, Sha256};
 
     fn provider(byte: u8) -> CapacityValidatorInfo {
@@ -456,7 +456,7 @@ mod tests {
             last_merkle_root_update: None,
             registered_block: 0,
             registration_duration: 0,
-            node_id: eld_common::NodeId::from_slice(&[byte; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[byte; 20]).expect("node id"),
         }
     }
 

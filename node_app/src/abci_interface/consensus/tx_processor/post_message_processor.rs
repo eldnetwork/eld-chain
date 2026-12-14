@@ -2,9 +2,9 @@ use crate::abci_interface::ConsensusConnection;
 use crate::errors::response_deliver_tx_error_validation_failed;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::ResponseDeliverTx;
-use eld_common::namespace::validate_namespace_upload_authorization;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::tx::PostMessageTx;
+use eld_app_common::namespace::validate_namespace_upload_authorization;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::tx::PostMessageTx;
 use tracing::{debug, error, info, warn};
 
 pub async fn process_post_message_tx<S>(

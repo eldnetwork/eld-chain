@@ -2,9 +2,9 @@ use super::connection::ConsensusConnection;
 use crate::errors::handle_fatal_eld_error;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::*;
-use eld_common::address::Address;
-use eld_common::error::EldError;
-use eld_common::validator::CapacityValidatorInfo;
+use eld_app_common::address::Address;
+use eld_app_common::error::EldError;
+use eld_app_common::validator::CapacityValidatorInfo;
 use tracing::{info, warn};
 
 /// Start height of the second-to-last epoch at `tip`.
@@ -328,10 +328,10 @@ where
 mod tests {
     use super::{expire_capacity_registrations, second_to_last_epoch_height};
     use ed25519_dalek::SigningKey;
-    use eld_common::address::Address;
-    use eld_common::coin::Coin;
-    use eld_common::public_key::PublicKey;
-    use eld_common::validator::CapacityValidatorInfo;
+    use eld_app_common::address::Address;
+    use eld_app_common::coin::Coin;
+    use eld_app_common::public_key::PublicKey;
+    use eld_app_common::validator::CapacityValidatorInfo;
 
     #[test]
     fn second_to_last_epoch_height_tracks_the_previous_epoch_start() {
@@ -366,7 +366,7 @@ mod tests {
             last_merkle_root_update: None,
             registered_block,
             registration_duration,
-            node_id: eld_common::NodeId::from_slice(&[address_byte; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[address_byte; 20]).expect("node id"),
         }
     }
 

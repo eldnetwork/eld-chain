@@ -4,7 +4,7 @@ use crate::app_state::{latest_app_state_snapshot_path, latest_app_state_tip_path
 use crate::storage::traits::{
     CADOStorage, SnapshotChunk, SnapshotMetadata, SnapshotStateCounts, SnapshotStorage,
 };
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use lz4::block::compress;
 #[cfg(test)]
 use lz4::block::decompress;
@@ -633,7 +633,7 @@ mod tests {
     {
         use crate::app_state::committed_cado_cache::CommittedCadoCache;
         use crate::app_state::state_trie::StateTrie;
-        use eld_common::cado::{CADOMetadata, CadoBody, CadoType};
+        use eld_app_common::cado::{CADOMetadata, CadoBody, CadoType};
         use std::collections::{BTreeMap, BTreeSet};
 
         let state_trie_root = StateTrie::empty_root_hash();

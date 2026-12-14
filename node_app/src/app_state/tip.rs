@@ -1,5 +1,5 @@
 use crate::app_state::state_trie::StateTrie;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
@@ -48,7 +48,7 @@ impl AppStateTip {
     }
 }
 
-impl eld_common::cado::DeserializableBin for AppStateTip {
+impl eld_app_common::cado::DeserializableBin for AppStateTip {
     fn deserialize_bin(data: &[u8]) -> Result<Self, EldError> {
         AppStateTip::deserialize_bin(data)
     }

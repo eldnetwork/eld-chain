@@ -1,6 +1,6 @@
 //! Internal helper for loading client JSON config files (`ClientConfig`, etc.).
 
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::de::DeserializeOwned;
 use std::fs;
 

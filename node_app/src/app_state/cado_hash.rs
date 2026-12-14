@@ -1,5 +1,5 @@
-use eld_common::account::Account;
-use eld_common::staking_account::StakingAccount;
+use eld_app_common::account::Account;
+use eld_app_common::staking_account::StakingAccount;
 
 #[derive(Debug, Clone)]
 pub struct InstanceWithCadoHash<I> {

@@ -7,11 +7,11 @@ use crate::api::rest::{
 };
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::pinboard::{
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::pinboard::{
     pinboard_eld_post_cado_path, pinboard_tag_query_path, pinboard_wallet_query_path,
 };
-use eld_common::tx::PostMessageUserRequestInput;
+use eld_app_common::tx::PostMessageUserRequestInput;
 use std::fs;
 
 /// Submit a pinboard message: signs user commitment locally, POSTs to node's upload API.

@@ -2,14 +2,14 @@
 
 use super::{AbciHttpApi, AbciInfoWrapper, SummaryHeader};
 use crate::config::client_config::ClientConfig;
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::CadoType;
-use eld_common::cado::{CadoPath, CadoPathKey};
-use eld_common::error::EldError;
-use eld_common::nonce::Nonce;
-use eld_common::staking_account::StakingAccount;
-use eld_common::utils::json_number_array_as_bytes;
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::CadoType;
+use eld_app_common::cado::{CadoPath, CadoPathKey};
+use eld_app_common::error::EldError;
+use eld_app_common::nonce::Nonce;
+use eld_app_common::staking_account::StakingAccount;
+use eld_app_common::utils::json_number_array_as_bytes;
 use tendermint_rpc::endpoint::block::Response;
 
 pub(crate) fn abci_http_api(config: &ClientConfig) -> Result<AbciHttpApi, EldError> {

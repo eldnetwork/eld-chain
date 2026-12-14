@@ -1,6 +1,6 @@
 //! Temp blob reads and writes used by the content connection.
 
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 
 pub trait ContentTempStorage: Send + Sync {
     fn read_temp_blob(&self, content_id: &str) -> Result<Option<Vec<u8>>, EldError>;

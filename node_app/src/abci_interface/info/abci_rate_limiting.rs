@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use abci::types::{RequestQuery, ResponseQuery};
-use eld_common::constants::{abci_query, ELD_CODESPACE};
+use eld_app_common::constants::{abci_query, ELD_CODESPACE};
 use sha2::{Digest, Sha256};
 use tracing::{info, warn};
 

@@ -1,4 +1,4 @@
-use eld_common::tx::Tx;
+use eld_app_common::tx::Tx;
 use serde::{Deserialize, Serialize};
 
 pub mod prune;

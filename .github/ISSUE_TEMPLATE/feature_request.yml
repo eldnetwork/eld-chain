@@ -7,8 +7,11 @@ body:
     attributes:
       label: Crate
       options:
-        - eld-common
         - eld-client
+        - eld-node
+        - eld-cli
+        - eld-faucet
+        - eld-app-common (sibling)
         - workspace
         - unsure
     validations:
@@ -24,6 +27,6 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: Sketch the API. Note if this would break eld chain or clients (they path-depend on this repo).
+      description: Sketch the API. Note if this would break eld chain or clients (they path-depend on this repo / eld-app-common).
     validations:
       required: true

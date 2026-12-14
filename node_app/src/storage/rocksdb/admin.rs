@@ -8,7 +8,7 @@ use super::column_families::{
 };
 use super::RocksDBStorage;
 use crate::sys_disk::directory_tree_size_bytes;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 
 /// RocksDB property: on-disk size of SST files for a column family.
 const ROCKSDB_TOTAL_SST_FILES_SIZE: &str = "rocksdb.total-sst-files-size";

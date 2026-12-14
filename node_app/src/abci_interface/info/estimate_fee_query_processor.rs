@@ -1,8 +1,8 @@
 use super::info::{payload_ok, QueryProcessorResult};
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolHandle;
-use eld_common::tx::Tx;
-use eld_common::utils::to_json_bytes;
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolHandle;
+use eld_app_common::tx::Tx;
+use eld_app_common::utils::to_json_bytes;
 use tracing::{error, info};
 
 pub(crate) fn process_estimate_fee_query(
@@ -73,7 +73,7 @@ pub(crate) fn process_estimate_fee_query(
         })?
         .fee_config();
 
-    let fee = eld_common::fee::calculate_dynamic_fee(&tx, &fee_config)?;
+    let fee = eld_app_common::fee::calculate_dynamic_fee(&tx, &fee_config)?;
     info!("calculated fee: {}", fee);
     let fee_response = serde_json::json!({
         "estimated_fee": fee.amount(),

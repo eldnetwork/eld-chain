@@ -9,14 +9,14 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
+use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::{
+    error::EldError,
+    namespace::{normalize_namespace_slug, NamespaceRecord},
+};
 use eld_client::api::rest::{
     NamespaceListItem, NamespaceListPagination, NamespaceListResponse,
     NamespaceNotRegisteredResponse, NamespaceRegisteredResponse,
-};
-use eld_common::cado::{CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::{
-    error::EldError,
-    namespace::{normalize_namespace_slug, NamespaceRecord},
 };
 use serde::Deserialize;
 use std::sync::{Arc, Mutex};
@@ -294,9 +294,9 @@ pub async fn handle_list_namespaces(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eld_common::address::Address;
-    use eld_common::cado::{CADOMetadata, CadoType};
-    use eld_common::namespace::slug_to_namespace_cadopath;
+    use eld_app_common::address::Address;
+    use eld_app_common::cado::{CADOMetadata, CadoType};
+    use eld_app_common::namespace::slug_to_namespace_cadopath;
 
     fn sample_record(slug: &str, height: u64) -> NamespaceRecord {
         let owner =
@@ -328,7 +328,7 @@ mod tests {
         let record = sample_record("peter", 42);
         let path = slug_to_namespace_cadopath("peter").expect("path");
         let bytes = record.serialize_bin().expect("serialize");
-        let cado = eld_common::cado::CadoBody::immutable(
+        let cado = eld_app_common::cado::CadoBody::immutable(
             bytes,
             CADOMetadata::new(CadoType::Namespace, "peter"),
         );

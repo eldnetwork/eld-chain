@@ -1,8 +1,8 @@
 use super::CapacityManager;
 use crate::capacity::capacity_registration::CapacityRegistrationTxParams;
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::error::EldError;
-use eld_common::{CapacityMerkleRoot, CapacitySeed, NodeId};
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::error::EldError;
+use eld_app_common::{CapacityMerkleRoot, CapacitySeed, NodeId};
 use tracing::{error, info};
 
 impl CapacityManager {
@@ -96,7 +96,7 @@ impl CapacityManager {
         &self,
         new_merkle_root: CapacityMerkleRoot,
     ) -> Result<(), EldError> {
-        use eld_common::tx::{Payload, Tx, UpdateCapacityMerkleRootTx};
+        use eld_app_common::tx::{Payload, Tx, UpdateCapacityMerkleRootTx};
 
         info!(
             provider_id = %self.config.provider_id,
@@ -192,7 +192,7 @@ impl CapacityManager {
         // Calculate dynamic fee
         let fee_config = self.protocol_fee_config()?;
         let dynamic_fee =
-            eld_common::fee::calculate_dynamic_fee(&tx, &fee_config).map_err(|e| {
+            eld_app_common::fee::calculate_dynamic_fee(&tx, &fee_config).map_err(|e| {
                 EldError::StorageError {
                     operation: "submit_merkle_root_update".to_string(),
                     details: format!("Failed to calculate dynamic fee: {e}"),

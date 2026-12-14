@@ -4,10 +4,10 @@
 //! ABCI DeliverTx / Commit path. Block production continues while indexing retries.
 
 use crate::indexer::{TransactionIndexer, TransactionStatus};
+use eld_app_common::error::EldError;
 use eld_client::api::abci::{
     decode_eld_tx_from_block_tx_bytes, tm_tx_gas_used, wire_bytes_to_tx_hash, AbciHttpApi,
 };
-use eld_common::error::EldError;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::time::Duration;

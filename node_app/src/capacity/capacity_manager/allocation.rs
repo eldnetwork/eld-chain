@@ -1,10 +1,10 @@
 use super::CapacityManager;
 use blake3::Hasher as Blake3Hasher;
-use eld_common::capacity::{CapacityProofMerkleTree, Slot, SlotMap};
-use eld_common::capacity_proof::SlotState;
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::error::EldError;
-use eld_common::{CapacityMerkleRoot, CapacitySeed};
+use eld_app_common::capacity::{CapacityProofMerkleTree, Slot, SlotMap};
+use eld_app_common::capacity_proof::SlotState;
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::error::EldError;
+use eld_app_common::{CapacityMerkleRoot, CapacitySeed};
 use rand::RngCore;
 use tracing::{error, info};
 

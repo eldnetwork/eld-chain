@@ -3,10 +3,10 @@
 use super::ChainClient;
 use crate::api::rest::AppApi;
 use crate::api::rest::NamespaceRegisteredResponse;
-use eld_common::constants::tx_type;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::namespace::normalize_namespace_slug;
-use eld_common::tx::{AddNamespaceTx, Payload, Tx};
+use eld_app_common::constants::tx_type;
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::namespace::normalize_namespace_slug;
+use eld_app_common::tx::{AddNamespaceTx, Payload, Tx};
 use std::time::Duration;
 
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
@@ -59,7 +59,7 @@ pub(crate) async fn add_namespace(
     );
 
     let dynamic_fee =
-        eld_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
+        eld_app_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
             ErrorBuilder::transaction_error(
                 tx_type::TX_TYPE_ADD_NAMESPACE,
                 &format!("Failed to calculate dynamic fee: {e}"),

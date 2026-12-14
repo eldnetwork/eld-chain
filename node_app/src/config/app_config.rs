@@ -14,13 +14,13 @@ pub struct AppConfig {
 }
 
 impl AppConfig {
-    pub fn from_file(file: &str) -> Result<Self, eld_common::error::EldError> {
+    pub fn from_file(file: &str) -> Result<Self, eld_app_common::error::EldError> {
         <Self as crate::config::loader::ConfigLoadable>::from_file(file)
     }
 }
 
 impl crate::config::loader::ConfigValidator for AppConfig {
-    fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         self.client.validate()?;
         self.node.validate()
     }

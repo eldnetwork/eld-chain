@@ -1,10 +1,10 @@
 use super::*;
-use eld_common::address::Address;
-use eld_common::capacity::{CapacityConfig, CapacityProofMerkleTree, Slot, SlotMap};
-use eld_common::capacity_proof::SlotState;
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::error::EldError;
-use eld_common::{CapacityMerkleRoot, CapacitySeed, ChallengeId};
+use eld_app_common::address::Address;
+use eld_app_common::capacity::{CapacityConfig, CapacityProofMerkleTree, Slot, SlotMap};
+use eld_app_common::capacity_proof::SlotState;
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::error::EldError;
+use eld_app_common::{CapacityMerkleRoot, CapacitySeed, ChallengeId};
 use std::io::Seek;
 use std::sync::Arc;
 use tempfile::TempDir;
@@ -43,7 +43,7 @@ fn create_test_dependencies() -> TestDependencies {
     let cli = Arc::new(
         eld_client::facade::ChainClient::with_wallets(
             cli_config,
-            eld_common::fee::FeeConfig::default(),
+            eld_app_common::fee::FeeConfig::default(),
             wallet_path,
         )
         .expect("test ChainClient"),
@@ -83,7 +83,7 @@ async fn register_capacity_onchain_requires_capacity_validator_wallet() {
         "wallet-capacity-validator-missing".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
     assert_eq!(
         manager.capacity_validator_wallet_name(),
@@ -100,7 +100,7 @@ async fn register_capacity_onchain_requires_capacity_validator_wallet() {
             1024,
             CapacitySeed::new([0x42; 32]),
             CapacityMerkleRoot::new([0xAA; 32]),
-            eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         )
         .await
         .expect_err("missing CV wallet must fail");
@@ -132,7 +132,7 @@ fn capacity_manager_uses_single_wallet_name_for_local_and_register() {
         "wallet-capacity-validator-1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
     assert_eq!(manager.config().provider_id, provider);
     assert_eq!(
@@ -225,7 +225,7 @@ async fn test_build_merkle_tree() {
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Create a slot map with Proof and Open slots
@@ -295,7 +295,7 @@ async fn test_build_merkle_tree_hashes_content_slots_from_file() {
         "wallet1".to_string(),
         deps.cli,
         deps.consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     let content = {
@@ -375,7 +375,7 @@ async fn test_update_merkle_tree_for_content() {
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Create slot map
@@ -437,7 +437,7 @@ async fn test_update_merkle_tree_multiple_slots() {
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Create slot map with multiple open slots
@@ -500,7 +500,7 @@ async fn test_get_merkle_root_no_tree() {
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Try to get root without building tree
@@ -528,7 +528,7 @@ async fn test_update_merkle_tree_mismatch() {
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Create slot map
@@ -586,7 +586,7 @@ async fn create_test_capacity_with_slots(
         "wallet1".to_string(),
         cli,
         consensus_config,
-        eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+        eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
     );
 
     // Create slot map with mix of Proof and Open slots
@@ -722,7 +722,7 @@ async fn test_generate_capacity_proof() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -813,7 +813,7 @@ async fn test_validate_challenge_proof() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -862,7 +862,7 @@ async fn test_validate_challenge_proof_invalid_hash() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -914,7 +914,7 @@ async fn test_validate_challenge_proof_invalid_merkle() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -968,7 +968,7 @@ async fn test_validate_challenge_proof_wrong_index() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -1020,7 +1020,7 @@ async fn test_validate_challenge_proof_wrong_count() {
             expected_merkle_root: merkle_root,
             expiration_block,
             timestamp,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await
         .unwrap();
@@ -1062,7 +1062,7 @@ async fn test_generate_capacity_proof_wrong_provider() {
             expected_merkle_root: merkle_root,
             expiration_block: 200,
             timestamp: 1234567890,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await;
 
@@ -1096,7 +1096,7 @@ async fn test_generate_capacity_proof_wrong_merkle_root() {
             expected_merkle_root: wrong_root, // Wrong merkle root
             expiration_block: 200,
             timestamp: 1234567890,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         })
         .await;
 

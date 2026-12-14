@@ -1,5 +1,5 @@
+use eld_app_common::error::EldError;
 use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
 
 use crate::output::OutputMode;
 

@@ -3,9 +3,9 @@
 #![warn(missing_docs)]
 
 use crate::api::abci::broadcast_tx_hash;
-use eld_common::coin::Coin;
-use eld_common::error::EldError;
-use eld_common::nonce::Nonce;
+use eld_app_common::coin::Coin;
+use eld_app_common::error::EldError;
+use eld_app_common::nonce::Nonce;
 use serde_json::Value;
 use tendermint::Hash;
 

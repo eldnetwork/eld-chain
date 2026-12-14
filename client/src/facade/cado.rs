@@ -2,7 +2,7 @@
 
 use super::ChainClient;
 use crate::api::abci::AbciHttpApi;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 
 pub(crate) async fn get_cado(
     client: &ChainClient,

@@ -1,6 +1,6 @@
 use super::{CapacityManager, CapacityProofGenerationParams};
-use eld_common::capacity_proof::{ChallengeProof, ChunkProof};
-use eld_common::error::EldError;
+use eld_app_common::capacity_proof::{ChallengeProof, ChunkProof};
+use eld_app_common::error::EldError;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use tracing::info;

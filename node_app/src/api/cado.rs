@@ -12,8 +12,8 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use eld_common::cado::{CadoBody, CadoPath};
-use eld_common::error::EldError;
+use eld_app_common::cado::{CadoBody, CadoPath};
+use eld_app_common::error::EldError;
 use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
 use tracing::{debug, error};

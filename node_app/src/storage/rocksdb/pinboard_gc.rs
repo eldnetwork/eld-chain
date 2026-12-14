@@ -1,5 +1,5 @@
 use crate::storage::traits::{PinboardGcDeletedItem, PinboardGcMetrics};
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 
 use super::RocksDBStorage;
 

@@ -1,9 +1,9 @@
 use crate::capacity::capacity_registration::CapacityRegistrationService;
-use eld_common::address::Address;
-use eld_common::capacity::{CapacityConfig, CapacityProofMerkleTree, SlotAllocator};
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolHandle;
-use eld_common::{CapacityMerkleRoot, ChallengeId, NodeId};
+use eld_app_common::address::Address;
+use eld_app_common::capacity::{CapacityConfig, CapacityProofMerkleTree, SlotAllocator};
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolHandle;
+use eld_app_common::{CapacityMerkleRoot, ChallengeId, NodeId};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tracing::info;
@@ -80,7 +80,7 @@ impl CapacityManager {
         self.protocol.clone()
     }
 
-    pub(super) fn protocol_fee_config(&self) -> Result<eld_common::fee::FeeConfig, EldError> {
+    pub(super) fn protocol_fee_config(&self) -> Result<eld_app_common::fee::FeeConfig, EldError> {
         self.protocol
             .get()
             .map(|constants| constants.fee_config())

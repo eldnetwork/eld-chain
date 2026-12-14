@@ -1,6 +1,6 @@
 //! Tendermint `summary` JSON-RPC. The result is the current summary header.
 
-use eld_common::error::{EldError, ErrorBuilder};
+use eld_app_common::error::{EldError, ErrorBuilder};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

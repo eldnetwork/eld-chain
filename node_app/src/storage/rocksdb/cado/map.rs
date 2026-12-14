@@ -1,6 +1,6 @@
 use bincode::{deserialize, serialize};
-use eld_common::cado::{CADOMap, CadoPath};
-use eld_common::error::EldError;
+use eld_app_common::cado::{CADOMap, CadoPath};
+use eld_app_common::error::EldError;
 use rocksdb::{Transaction, TransactionDB};
 
 use super::super::RocksDBStorage;

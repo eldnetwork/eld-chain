@@ -1,11 +1,11 @@
 //! HTTP integration tests for ABCI, app REST, and `ChainClient` (wiremock).
 
+use eld_app_common::fee::FeeConfig;
 use eld_client::api::abci::AbciHttpApi;
 use eld_client::api::rest::faucet::request_faucet;
 use eld_client::api::rest::AppApi;
 use eld_client::config::ClientConfig;
 use eld_client::ChainClient;
-use eld_common::fee::FeeConfig;
 use wiremock::matchers::{body_string_contains, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

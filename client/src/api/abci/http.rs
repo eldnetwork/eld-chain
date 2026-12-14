@@ -1,13 +1,13 @@
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
 use bincode;
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::CadoType;
-use eld_common::cado::{CadoBody, CadoPath, CadoPathKey};
-use eld_common::error::EldError;
-use eld_common::staking_account::StakingAccount;
-use eld_common::validator::{ActiveValidatorsInfo, CapacityValidatorsInfo, EpochInfo};
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::CadoType;
+use eld_app_common::cado::{CadoBody, CadoPath, CadoPathKey};
+use eld_app_common::error::EldError;
+use eld_app_common::staking_account::StakingAccount;
+use eld_app_common::validator::{ActiveValidatorsInfo, CapacityValidatorsInfo, EpochInfo};
 use serde_json;
 use std::convert::From;
 use std::fmt;
@@ -54,7 +54,7 @@ impl AbciHttpApi {
                 details: format!("Failed to read node status: {e}"),
             })?;
         let height = status.sync_info.latest_block_height.value();
-        let block_time_secs = eld_common::to_timespec(status.sync_info.latest_block_time)?;
+        let block_time_secs = crate::time::to_timespec(status.sync_info.latest_block_time)?;
         Ok(StatusTip {
             height,
             block_time_secs: block_time_secs as i64,
@@ -133,7 +133,7 @@ impl AbciHttpApi {
         let response = self
             .client
             .abci_query(
-                Some(eld_common::constants::abci_query::ACTIVE_CAPACITY_VALIDATORS.to_string()),
+                Some(eld_app_common::constants::abci_query::ACTIVE_CAPACITY_VALIDATORS.to_string()),
                 Vec::new(), // data: empty string
                 None,       // height: None (latest)
                 false,      // prove: false
@@ -471,14 +471,14 @@ impl AbciHttpApi {
         })
     }
 
-    /// Pinboard query (ABCI): request data is a UTF-8 path under [`eld_common::constants::cado::PATH_PREFIX_PINBOARD`].
+    /// Pinboard query (ABCI): request data is a UTF-8 path under [`eld_app_common::constants::cado::PATH_PREFIX_PINBOARD`].
     ///
     /// Returns parsed JSON from `response.info`.
     pub async fn pinboard_query(&self, path: String) -> Result<serde_json::Value, EldError> {
         let response = self
             .client
             .abci_query(
-                Some(eld_common::constants::abci_query::PINBOARD.to_string()),
+                Some(eld_app_common::constants::abci_query::PINBOARD.to_string()),
                 path.as_bytes().to_vec(),
                 None,
                 false,
@@ -509,7 +509,7 @@ pub fn wire_bytes_to_tx_hash(tx_bytes: &[u8]) -> tendermint::Hash {
 }
 
 /// Decode an Eld transaction from hex-encoded JSON wire bytes (as in the block / mempool).
-pub fn decode_eld_tx_from_wire(tx_bytes: &[u8]) -> Result<eld_common::tx::Tx, EldError> {
+pub fn decode_eld_tx_from_wire(tx_bytes: &[u8]) -> Result<eld_app_common::tx::Tx, EldError> {
     let hex_str = std::str::from_utf8(tx_bytes).map_err(|e| EldError::ValidationError {
         field: "tx_bytes".to_string(),
         value: format!("{} bytes", tx_bytes.len()),
@@ -536,7 +536,9 @@ pub fn decode_eld_tx_from_wire(tx_bytes: &[u8]) -> Result<eld_common::tx::Tx, El
 ///
 /// Tendermint JSON returns each tx as base64; the Rust RPC client yields the decoded bytes.
 /// Primary path: UTF-8 hex string → hex → JSON. Fallbacks: direct JSON, nested base64.
-pub fn decode_eld_tx_from_block_tx_bytes(tx_bytes: &[u8]) -> Result<eld_common::tx::Tx, EldError> {
+pub fn decode_eld_tx_from_block_tx_bytes(
+    tx_bytes: &[u8],
+) -> Result<eld_app_common::tx::Tx, EldError> {
     if let Ok(tx) = decode_eld_tx_from_wire(tx_bytes) {
         return Ok(tx);
     }
@@ -631,8 +633,8 @@ mod tests {
     use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
     use base64::Engine;
     use ed25519_dalek::SigningKey;
-    use eld_common::address::Address;
-    use eld_common::tx::{Payload, TransferTx, Tx, TxAmount, TxPublicKey, TxSig};
+    use eld_app_common::address::Address;
+    use eld_app_common::tx::{Payload, TransferTx, Tx, TxAmount, TxPublicKey, TxSig};
     use tendermint::{block::Height, AppHash};
 
     fn sample_transfer_tx() -> Tx {

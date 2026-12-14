@@ -2,7 +2,7 @@
 
 Types and helpers for talking to an [Eld](https://github.com/eldnetwork/eld-chain) node over its two HTTP surfaces: Tendermint RPC (ABCI) and the node app REST API.
 
-On-chain domain types (`Account`, `Tx`, addresses, fees) live in [`eld-common`](../common/README.md). This crate adds wire clients, JSON DTOs, config loading, wallet file I/O, and a high-level `ChainClient`. Experimental; not on crates.io yet (`publish = false`).
+On-chain domain types (`Account`, `Tx`, addresses, fees) live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). This crate adds wire clients, JSON DTOs, config loading, wallet file I/O, and a high-level `ChainClient`. Experimental; not on crates.io yet (`publish = false`).
 
 ## Modules
 
@@ -31,14 +31,13 @@ On-chain domain types (`Account`, `Tx`, addresses, fees) live in [`eld-common`](
 From the same workspace as this repo:
 
 ```toml
-eld_common = { path = "../common", package = "eld-common" }
+eld-app-common = { path = "../eld-tendermint-rs/crates/app-common" }
 eld_client = { path = "../client", package = "eld-client" }
 ```
 
-From git:
+From git (`eld-client` only; types come from the sibling `eld-app-common` path pin):
 
 ```toml
-eld_common = { git = "https://github.com/eldnetwork/eld-chain", package = "eld-common" }
 eld_client = { git = "https://github.com/eldnetwork/eld-chain", package = "eld-client" }
 ```
 
@@ -52,7 +51,7 @@ Point at a running node with `config/config.json` (copy [config/config.json.exam
 use eld_client::api::abci::AbciHttpApi;
 use eld_client::config::{get_client_setup, ClientConfig, WALLETS_PATH};
 use eld_client::ChainClient;
-use eld_common::fee::FeeConfig;
+use eld_app_common::fee::FeeConfig;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -117,14 +116,14 @@ On Unix only, the library sets wallet files to mode `0600` when writing. On Wind
 
 Report security issues via the workspace [SECURITY.md](../SECURITY.md).
 
-Hex and ID conventions: [`eld-common` TYPE_DESIGN](../common/TYPE_DESIGN.md).
+Hex and ID conventions: [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions).
 
 ## Documentation
 
 | File | Purpose |
 |---|---|
 | [CHANGELOG.md](CHANGELOG.md) | Crate release notes |
-| [TYPE_DESIGN.md](TYPE_DESIGN.md) | Pointer to `eld-common` hex/ID rules |
+| [TYPE_DESIGN.md](TYPE_DESIGN.md) | Pointer to `eld-app-common` hex/ID rules |
 | [config/config.json.example](config/config.json.example) | Sample client config |
 | [examples/](examples/) | `query_account`, `broadcast_transfer` |
 

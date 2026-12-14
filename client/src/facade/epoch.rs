@@ -2,8 +2,8 @@
 
 use super::ChainClient;
 use crate::api::abci::AbciHttpApi;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::validator::{ActiveValidatorsInfo, EpochInfo};
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::validator::{ActiveValidatorsInfo, EpochInfo};
 
 pub(crate) async fn view_active_validators(
     client: &ChainClient,

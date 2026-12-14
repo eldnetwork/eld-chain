@@ -1,8 +1,8 @@
 use super::CapacityManager;
-use eld_common::capacity::{CapacityProofMerkleTree, Slot, SlotMap};
-use eld_common::capacity_proof::SlotState;
-use eld_common::error::EldError;
-use eld_common::{CapacityMerkleRoot, CapacitySeed};
+use eld_app_common::capacity::{CapacityProofMerkleTree, Slot, SlotMap};
+use eld_app_common::capacity_proof::SlotState;
+use eld_app_common::error::EldError;
+use eld_app_common::{CapacityMerkleRoot, CapacitySeed};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use tracing::info;

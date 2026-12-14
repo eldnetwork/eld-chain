@@ -6,13 +6,13 @@ use crate::storage::traits::{
     SnapshotMetadata, SnapshotStorage, VerifiedProofRewardDedupStorage,
     VerifiedProofSubmissionClaimStorage,
 };
-use eld_common::account::Account;
-use eld_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath};
-use eld_common::error::EldError;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::protocol_constants::ProtocolConstants;
+use eld_app_common::account::Account;
+use eld_app_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath};
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::protocol_constants::ProtocolConstants;
 
-use eld_common::storage::AccountStorage;
+use eld_app_common::storage::AccountStorage;
 use rocksdb::Transaction;
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
@@ -358,7 +358,7 @@ impl CADOStorage for HybridStorage {
         order: crate::storage::traits::EpochRecordListOrder,
         after_epoch: Option<i64>,
         fetch_limit: usize,
-    ) -> Result<Vec<eld_common::validator::EpochRecord>, EldError> {
+    ) -> Result<Vec<eld_app_common::validator::EpochRecord>, EldError> {
         self.rocks_db
             .list_epoch_records_chron(order, after_epoch, fetch_limit)
     }

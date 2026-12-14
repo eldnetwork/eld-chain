@@ -1,8 +1,8 @@
 //! Wallet store path configuration and validation.
 
-use eld_common::address::Address;
-use eld_common::error::EldError;
-use eld_common::wallet::{JsonWallet, Wallet};
+use eld_app_common::address::Address;
+use eld_app_common::error::EldError;
+use eld_app_common::wallet::{JsonWallet, Wallet};
 use std::fs;
 use std::path::{Path, PathBuf};
 

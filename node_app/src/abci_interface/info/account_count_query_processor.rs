@@ -1,7 +1,7 @@
 use super::info::{payload_ok_info, AccountCount, QueryProcessorResult};
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
-use eld_common::utils::to_json_string;
+use eld_app_common::constants::cado::PATH_PREFIX_ACCOUNT;
+use eld_app_common::utils::to_json_string;
 
 pub(crate) fn process_account_count_query<S>(
     storage: &S,

@@ -1,6 +1,6 @@
 //! Content-channel encoding of a capacity chunk proof.
 
-use eld_common::capacity_proof::{ChunkProof, SlotState};
+use eld_app_common::capacity_proof::{ChunkProof, SlotState};
 use eld_tendermint_proto::content::{
     self, ChunkProof as ProtoChunkProof, SlotState as ProtoSlotState,
 };

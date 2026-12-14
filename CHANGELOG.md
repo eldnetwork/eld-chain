@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **eld-chain** (this workspace: `eld-common`, `eld-client`, `eld-cli`, `eld-faucet`, `eld-node`) are documented here.
+All notable changes to **eld-chain** (this workspace: `eld-client`, `eld-cli`, `eld-faucet`, `eld-node`, `eld-analytics`) are documented here. Protocol types live in sibling `eld-app-common`.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -25,11 +25,14 @@ Crates are unpublished (`publish = false`).
 
 - Dependabot (`.github/dependabot.yml`).
 
+### Removed
+
+- `eld-common` (`common/`). Workspace crates depend on sibling `eld-app-common` directly. `to_timespec` lives in `eld-client`; the ABCI `create_event_attribute` adapter lives in `eld-node`.
+
 ### Changed
 
-- Almost all of `eld-common` lives in sibling `eld-app-common` and is re-exported. This crate keeps `to_timespec` (`tendermint::Time`) and `create_event_attribute` (`abci-rs` adapter). The `eld-common` README is a short facade note; module docs live on `eld-app-common`. Needs a tm-rs pin that includes that crate.
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
-- `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. `eld-common` path-deps the sibling proto crate (faucet/analytics images need the `eld_tm` build context).
+- `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. Callers path-dep sibling `eld-app-common` / proto (faucet/analytics images need the `eld_tm` build context).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
 - Bump `serde_json` to `1.0.157` for RustSec advisories on `1.0.151`.
 - Bump `serde`, `serde_derive`, and `serde_core` to `1.0.230`.
@@ -57,7 +60,7 @@ This is experimental: protocol constants are local-dev values, not mainnet econo
 ### Added
 
 - Workspace crates:
-  - `eld-common` — protocol types, validation, `Wallet`, CADO, capacity proofs, pinboard/namespaces ([common/CHANGELOG.md](common/CHANGELOG.md)).
+  - `eld-common` — protocol types, validation, `Wallet`, CADO, capacity proofs, pinboard/namespaces (later moved to sibling `eld-app-common`; this crate was removed).
   - `eld-client` — Tendermint RPC, app REST, faucet, `ChainClient`, CWD config, wallet files ([client/CHANGELOG.md](client/CHANGELOG.md)).
   - `eld-node` — Tendermint ABCI application (RocksDB, libp2p, Axum REST).
 - Local Docker Compose: single-node and 4-node stacks under `deploy/docker/local/`, plus start/stop scripts.

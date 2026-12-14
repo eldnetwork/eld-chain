@@ -1,7 +1,7 @@
 //! HTTP client for the dev faucet endpoint.
 
 use crate::config::client_config::ClientConfig;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use std::time::Duration;
 
 fn faucet_http_client() -> Result<reqwest::Client, EldError> {
@@ -16,7 +16,7 @@ fn faucet_http_client() -> Result<reqwest::Client, EldError> {
 }
 
 pub async fn request_faucet(config: &ClientConfig, address: String) -> Result<String, EldError> {
-    eld_common::validation::validate_address(&address)?;
+    eld_app_common::validation::validate_address(&address)?;
 
     let url = config.get_faucet_request_url()?;
     let client = faucet_http_client()?;

@@ -19,7 +19,7 @@ Unix-oriented (file permissions, `statvfs`); intended to run on Linux or macOS n
 
 | Crate | Role |
 |---|---|
-| [`eld-common`](../common/README.md) | Protocol types, validation, signing |
+| [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) | Protocol types, validation, signing |
 | [`eld-client`](../client/README.md) | HTTP/config types; the node also uses `ChainClient` against local Tendermint RPC |
 
 Package name: `eld-node`. Binary: `eld-node`.
@@ -57,14 +57,14 @@ Do not commit `wallets.json`, `p2p_keypair.json`, or Tendermint validator keys.
 | `ELD_ADMIN_TOKEN` | If set, required on `/admin/v1/status` |
 | `ELD_SNAPSHOT_QUERY_TOKEN` | Token for query `/frontier_appstate`. Request data is the token followed by the frontier as 8 little-endian bytes. The response is a `SummaryBody`. Empty value means that frontier is not ready. Empty or unset token refuses the query, and the compose start scripts exit. Not the ABCI snapshot connection. |
 | `ELD_CAPACITY_VALIDATOR_WALLET_NAME` | Wallet name in `wallets.json` for capacity registration |
-| `RUST_LOG` | Tracing filter. Targets are crate names (`eld_node`, not `eld-node` or `eld`). Default when unset: `eld_node=info,eld_common=info,eld_client=info,abci=warn`. Debug example: `RUST_LOG=eld_node=debug,eld_common=info,eld_client=info,abci=warn`. If you use a global `info` instead, quiet noisy crates with `hyper=warn,tower=warn,h2=warn,tokio=warn,rustls=warn`. |
+| `RUST_LOG` | Tracing filter. Targets are crate names (`eld_node`, not `eld-node` or `eld`). Default when unset: `eld_node=info,eld_app_common=info,eld_client=info,abci=warn`. Debug example: `RUST_LOG=eld_node=debug,eld_app_common=info,eld_client=info,abci=warn`. If you use a global `info` instead, quiet noisy crates with `hyper=warn,tower=warn,h2=warn,tokio=warn,rustls=warn`. |
 
 ## HTTP / ABCI docs
 
 Canonical client-facing surfaces:
 
 - **REST and Tendermint RPC** — [`eld-client` README](../client/README.md) (`AppApi`, `AbciHttpApi`, `ChainClient`)
-- **Wire types** — [`eld-common` README](../common/README.md)
+- **Wire types** — [`eld-app-common` README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md)
 
 `eld-node --help` is the operator CLI.
 

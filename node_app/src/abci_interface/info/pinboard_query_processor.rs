@@ -1,14 +1,14 @@
 use crate::abci_interface::info::info::{payload_ok_info, QueryProcessorResult};
 use crate::api::pagination::{PaginationParams, PrefixQueryOptions};
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::constants::abci_query;
-use eld_common::constants::cado::{PATH_PREFIX_PINBOARD, SCOPE_ELD_ROOT};
-use eld_common::error::EldError;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::utils::to_json_string;
+use eld_app_common::constants::abci_query;
+use eld_app_common::constants::cado::{PATH_PREFIX_PINBOARD, SCOPE_ELD_ROOT};
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::utils::to_json_string;
 use tracing::warn;
 
-/// Pinboard query paths (data is a UTF-8 path string under [`eld_common::constants::cado::PATH_PREFIX_PINBOARD`]).
+/// Pinboard query paths (data is a UTF-8 path string under [`eld_app_common::constants::cado::PATH_PREFIX_PINBOARD`]).
 pub(crate) fn process_pinboard_query<S>(
     storage: &S,
     _current_height: u64,

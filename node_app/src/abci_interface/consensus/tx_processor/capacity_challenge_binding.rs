@@ -1,4 +1,4 @@
-use eld_common::{
+use eld_app_common::{
     address::Address,
     capacity_challenge::{compute_challenge_id, select_challenge_chunk_indices},
     capacity_merkle_root::CapacityMerkleRoot,
@@ -7,7 +7,7 @@ use eld_common::{
 };
 
 #[cfg(test)]
-use eld_common::coin::Coin;
+use eld_app_common::coin::Coin;
 
 /// On-chain inputs resolved by binding gates (sender / challenged set / challenge_id).
 #[derive(Debug)]
@@ -61,7 +61,7 @@ pub(crate) fn bind_verified_proof(
     provider: Address,
     challenge_id: &str,
     block_height: i64,
-    protocol: &eld_common::protocol_constants::ProtocolConstants,
+    protocol: &eld_app_common::protocol_constants::ProtocolConstants,
 ) -> Result<VerifiedProofBinding, String> {
     let proof_epoch =
         proof_epoch_in_window(block_height, current_epoch, protocol.blocks_per_epoch)?;
@@ -183,7 +183,7 @@ fn validate_verified_proof_binding(
 }
 
 /// Increments the provider's failed-proof count. At [`FAILED_PROOFS_BEFORE_SLASH`], burns
-/// [`CapacityValidatorInfo::stake`](eld_common::validator::CapacityValidatorInfo::stake) and resets the count.
+/// [`CapacityValidatorInfo::stake`](eld_app_common::validator::CapacityValidatorInfo::stake) and resets the count.
 #[cfg(test)]
 pub(crate) fn record_failed_capacity_proof(
     envelope: &mut crate::app_state::AppStateEnvelope,
@@ -210,9 +210,9 @@ pub(crate) fn record_failed_capacity_proof(
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
-    use eld_common::address::Address;
-    use eld_common::public_key::PublicKey;
-    use eld_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo};
+    use eld_app_common::address::Address;
+    use eld_app_common::public_key::PublicKey;
+    use eld_app_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo};
     use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 
     fn addr(hex: &str) -> Address {
@@ -266,7 +266,7 @@ mod tests {
             last_merkle_root_update: Some(1),
             registered_block: 1,
             registration_duration: 1000,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         }
     }
 
@@ -295,7 +295,7 @@ mod tests {
             addr(provider),
             challenge_id,
             BLOCK_HEIGHT,
-            &eld_common::protocol_constants::ProtocolConstants::local_dev(),
+            &eld_app_common::protocol_constants::ProtocolConstants::local_dev(),
         )
     }
 
@@ -346,7 +346,7 @@ mod tests {
             addr(PROVIDER),
             &challenge_id.to_hex(),
             BLOCK_HEIGHT,
-            &eld_common::protocol_constants::ProtocolConstants::local_dev(),
+            &eld_app_common::protocol_constants::ProtocolConstants::local_dev(),
         )
         .expect("previous epoch proof should bind to that epoch's record");
         assert_eq!(binding.validator_address, addr(VALIDATOR));
@@ -358,7 +358,7 @@ mod tests {
             addr(PROVIDER),
             &challenge_id.to_hex(),
             BLOCK_HEIGHT,
-            &eld_common::protocol_constants::ProtocolConstants::local_dev(),
+            &eld_app_common::protocol_constants::ProtocolConstants::local_dev(),
         )
         .expect_err("a different epoch's validator must not pass");
         assert!(err.contains("not active_capacity_validator"), "{err}");

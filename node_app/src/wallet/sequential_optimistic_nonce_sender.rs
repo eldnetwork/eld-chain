@@ -4,8 +4,8 @@
 //! locally for each subsequent send without waiting for commit. Intended for a **single**
 //! process sending on behalf of that address.
 
-use eld_common::error::EldError;
-use eld_common::nonce::Nonce;
+use eld_app_common::error::EldError;
+use eld_app_common::nonce::Nonce;
 use tokio::sync::Mutex;
 
 /// Holds the next tx nonce to assign for one sender address.

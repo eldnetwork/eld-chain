@@ -8,13 +8,13 @@ use crate::config::client_config::{ClientConfig, FeeConfig};
 use crate::facade::namespace::NamespaceLookup;
 use crate::facade::submitted_tx::SubmittedTx;
 use crate::wallet_store_config::WalletStoreConfig;
-use eld_common::account::Account;
-use eld_common::error::EldError;
-use eld_common::nonce::Nonce;
-use eld_common::staking_account::StakingAccount;
-use eld_common::tx::Tx;
-use eld_common::validator::{ActiveValidatorsInfo, EpochInfo};
-use eld_common::wallet::Wallet;
+use eld_app_common::account::Account;
+use eld_app_common::error::EldError;
+use eld_app_common::nonce::Nonce;
+use eld_app_common::staking_account::StakingAccount;
+use eld_app_common::tx::Tx;
+use eld_app_common::validator::{ActiveValidatorsInfo, EpochInfo};
+use eld_app_common::wallet::Wallet;
 use serde_json::Value;
 use std::path::Path;
 use std::sync::Arc;
@@ -333,10 +333,10 @@ impl ChainClient {
     pub async fn submit_capacity_proof(
         &self,
         wallet_name: String,
-        capacity_provider: eld_common::Address,
+        capacity_provider: eld_app_common::Address,
         challenge_id: String,
         block_height: i64,
-        proofs: Vec<eld_common::capacity_proof::ChunkProof>,
+        proofs: Vec<eld_app_common::capacity_proof::ChunkProof>,
         generated_at: u64,
         provider_pubkey: String,
         provider_signature: String,

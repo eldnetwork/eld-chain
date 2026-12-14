@@ -5,23 +5,23 @@ use crate::app_state::committed_cado_cache::CommittedCadoCache;
 use crate::app_state::state_trie::StateTrie;
 use crate::errors::handle_recoverable_eld_error;
 use crate::storage::traits::{CADOStorage, VerifiedProofRewardDedupStorage};
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::{
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::{
     epoch_from_record_path_name, epoch_record_path_name, epochs_fully_inside_window,
     CADOMarkedForDeletion, CadoBody, CadoPath, CadoPathKey, CadoType,
 };
-use eld_common::coin::Coin;
-use eld_common::constants::cado::PATH_PREFIX_EPOCH_RECORD;
-use eld_common::constants::cado::PATH_PREFIX_NAMESPACE_REGISTRY;
-use eld_common::error::EldError;
-use eld_common::namespace::{
+use eld_app_common::coin::Coin;
+use eld_app_common::constants::cado::PATH_PREFIX_EPOCH_RECORD;
+use eld_app_common::constants::cado::PATH_PREFIX_NAMESPACE_REGISTRY;
+use eld_app_common::error::EldError;
+use eld_app_common::namespace::{
     normalize_namespace_slug, slug_to_namespace_cadopath, NamespaceRecord,
 };
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::staking_account::StakingAccount;
-use eld_common::validation::{safe_deserialize_account_data, safe_deserialize_cado_data};
-use eld_common::validator::{
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::staking_account::StakingAccount;
+use eld_app_common::validation::{safe_deserialize_account_data, safe_deserialize_cado_data};
+use eld_app_common::validator::{
     ActiveCapacityValidator, CapacityValidatorInfo, EpochRecord, ValidatorInfo,
 };
 use serde::{Deserialize, Serialize};

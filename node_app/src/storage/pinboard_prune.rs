@@ -6,8 +6,8 @@
 use crate::app_state::LivePin;
 use crate::capacity::capacity_manager::CapacityManager;
 use crate::storage::rocksdb::RocksDBStorage;
-use eld_common::capacity::slot_allocator::CONTENT_ID_NOT_IN_SLOT_MAP;
-use eld_common::error::EldError;
+use eld_app_common::capacity::slot_allocator::CONTENT_ID_NOT_IN_SLOT_MAP;
+use eld_app_common::error::EldError;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 use tracing::{error, info};

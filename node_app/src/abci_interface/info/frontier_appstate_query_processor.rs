@@ -1,7 +1,7 @@
 use super::info::{QueryProcessorResult, QueryResponsePayload};
 use crate::app_state::FrontierSnapshotStore;
 use abci::types::ResponseQuery;
-use eld_common::constants::abci_query;
+use eld_app_common::constants::abci_query;
 use prost::Message;
 
 /// Name of the `/frontier_appstate` query token variable.

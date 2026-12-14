@@ -10,7 +10,7 @@
 
 Eld is an L1 for ephemeral, content-addressed storage: data is accessed by content-address key, kept only for a TTL, then expires by protocol.
 
-This repository is the chain implementation — protocol types (eld-common), off-chain client (eld-client), the command-line client (eld-cli), and the Tendermint ABCI node (eld-node). It is not the website, docs site, or explorer.
+This repository is the chain implementation — off-chain client (eld-client), the command-line client (eld-cli), and the Tendermint ABCI node (eld-node). Protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). It is not the website, docs site, or explorer.
 
 | Want | Go here |
 | --- | --- |
@@ -63,7 +63,7 @@ The first command that needs a node asks for the node address and writes `eld-cl
 
 ## This repository
 
-Protocol types (`eld-common`), off-chain client helpers (`eld-client`), the command-line client (`eld-cli`), and the ABCI node application (`eld-node`) for the Eld blockchain.
+Off-chain client helpers (`eld-client`), the command-line client (`eld-cli`), and the ABCI node application (`eld-node`) for the Eld blockchain. Protocol types live in sibling `eld-app-common`.
 
 Library crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHANGELOG.md` and `TYPE_DESIGN.md` so a future crates.io/docs.rs package is self-contained. Crates here are not published yet (`publish = false`).
 
@@ -71,18 +71,17 @@ Library crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHAN
 
 | Directory | Package | Role |
 |---|---|---|
-| [`common/`](common/README.md) | `eld-common` | Protocol types, validation, `Wallet` identity, CADO, capacity, pinboard |
 | [`client/`](client/README.md) | `eld-client` | Tendermint RPC, app REST, faucet HTTP, `ChainClient`, CWD config, wallet files |
 | [`cli/`](cli/README.md) | `eld-cli` | Command-line client over `ChainClient` |
 | [`faucet/`](faucet/README.md) | `eld-faucet` | HTTP faucet that signs test-fund transfers from a local wallet |
 | [`node_app/`](node_app/README.md) | `eld-node` | ABCI application (Tendermint, RocksDB, libp2p, Axum REST) |
 
-Library crate imports use underscores (`eld_common`, `eld_client`) because Cargo package names may contain hyphens. `eld-cli`, `eld-faucet`, and `eld-node` are binary crates, not libraries.
+Protocol types: sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (`eld_app_common`). Library imports use underscores (`eld_client`, `eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary crates, not libraries.
 
 
 ## Architecture
 
-[`eld-common`](common/README.md) is the protocol library: addresses, coins, nonces, transactions and payloads, CADO paths, capacity-proof types (including on-disk `SlotAllocator`), pinboard and namespace types, signing `Wallet` identity, validation, constants, and errors.
+[`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (sibling `eld-tendermint-rs`) is the protocol library: addresses, coins, nonces, transactions and payloads, CADO paths, capacity-proof types (including on-disk `SlotAllocator`), pinboard and namespace types, signing `Wallet` identity, validation, constants, and errors.
 
 [`eld-client`](client/README.md) is the off-chain process library:
 
@@ -101,7 +100,7 @@ Config loaders return `Result`; binaries can exit after they see an error.
 
 **Supported runtimes: Docker Compose (single or 4-node). Bare-metal binary is not supported.**
 
-Hex and ID conventions: [common/TYPE_DESIGN.md](common/TYPE_DESIGN.md) (canonical; workspace root [TYPE_DESIGN.md](TYPE_DESIGN.md) points there).
+Hex and ID conventions: [eld-app-common README](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions) (canonical; [TYPE_DESIGN.md](TYPE_DESIGN.md) points there).
 
 ## Encoding
 
@@ -123,7 +122,7 @@ A later canonical transaction encoding would be a breaking change.
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting, wallet hygiene |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 | [deploy/README.md](deploy/README.md) | Local four-node Docker Compose and CI scripts |
-| [common/TYPE_DESIGN.md](common/TYPE_DESIGN.md) | Hex and typed ID conventions |
+| [eld-app-common hex/IDs](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions) | Hex and typed ID conventions |
 
 ## Setup
 
@@ -141,26 +140,25 @@ Binaries read endpoint and runtime settings from `config/config.json` (client fi
 
 Wallet files (`wallets/wallets.json`) hold unencrypted Ed25519 private keys; do not commit them. Sample non-secret configs live under `deploy/docker/local/`; do not add `p2p_keypair.json` or `wallets.json`.
 
-Protocol constants in `eld_common::constants::protocol` (minimum stake, validators per epoch, blocks per epoch, block reward) are local-dev values, not mainnet economics.
+Protocol constants in `eld_app_common::constants::protocol` (minimum stake, validators per epoch, blocks per epoch, block reward) are local-dev values, not mainnet economics.
 
 ## Usage
 
 Path-depend from another crate in your workspace:
 
 ```toml
-eld_common = { path = "../common", package = "eld-common" }
+eld-app-common = { path = "../eld-tendermint-rs/crates/app-common" }
 eld_client = { path = "../client", package = "eld-client" }
 ```
 
-Or depend on this repository with git:
+Or depend on `eld-client` from this repository with git (types come from the sibling `eld-app-common` path pin):
 
 ```toml
-eld_common = { git = "https://github.com/eldnetwork/eld-chain", package = "eld-common" }
 eld_client = { git = "https://github.com/eldnetwork/eld-chain", package = "eld-client" }
 ```
 
 ```rust
-use eld_common::Address;
+use eld_app_common::Address;
 
 let address = Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")?;
 ```
@@ -169,4 +167,4 @@ let address = Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678
 
 MIT. Copyright Eld network.
 
-`common/src/coin.rs` is adapted from IOHK rust-cardano (MIT) and Crypto.com (Apache-2.0). See [NOTICE](NOTICE) and the file header.
+`Coin` (in sibling `eld-app-common`) is adapted from IOHK rust-cardano (MIT) and Crypto.com (Apache-2.0). See [NOTICE](NOTICE), [eld-app-common NOTICE](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/NOTICE), and the file header.

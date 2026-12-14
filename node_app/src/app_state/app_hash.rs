@@ -1,4 +1,4 @@
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::{Deserialize, Serialize};
 
 /// In-memory application hash.

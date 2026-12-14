@@ -1,12 +1,12 @@
+use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::errors::{
     response_deliver_tx_error_sender_doesnt_exist, response_deliver_tx_error_validation_failed,
 };
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
-use eld_common::{
+use eld_app_common::{
     cado::{CadoPath, CadoPathKey, CadoType},
-    create_event_attribute,
     tx::UpdateCapacityMerkleRootTx,
 };
 use hex;

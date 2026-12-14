@@ -2,7 +2,7 @@ use super::ConsensusConnection;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::ResponseDeliverTx;
 use async_trait::async_trait;
-use eld_common::tx::{
+use eld_app_common::tx::{
     AddNamespaceTx, CapacityProofTx, PostMessageTx, RegisterCapacityTx, StakeTx, TransferTx,
     TxPublicKey, UnregisterCapacityTx, UnstakeTx, UpdateCapacityMerkleRootTx,
 };

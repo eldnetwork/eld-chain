@@ -1,9 +1,9 @@
 use super::info::{payload_ok_info, QueryProcessorResult};
 use crate::app_state::AppState;
-use eld_common::coin::Coin;
-use eld_common::error::EldError;
-use eld_common::utils::to_json_string;
-use eld_common::validator::CapacityValidatorsInfo;
+use eld_app_common::coin::Coin;
+use eld_app_common::error::EldError;
+use eld_app_common::utils::to_json_string;
+use eld_app_common::validator::CapacityValidatorsInfo;
 use std::sync::{Arc, Mutex};
 use tracing::{debug, error};
 

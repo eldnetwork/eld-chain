@@ -4,7 +4,7 @@ use crate::api::abci::wire_bytes_to_tx_hash;
 use crate::config::client_config::ClientConfig;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde_json::Value;
 use std::str::FromStr;
 use tendermint::Hash;

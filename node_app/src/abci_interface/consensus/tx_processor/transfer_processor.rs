@@ -1,3 +1,4 @@
+use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::app_state::AccountWithCadoHash;
 use crate::errors::{
@@ -7,12 +8,11 @@ use crate::errors::{
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
 use bincode;
-use eld_common::{
+use eld_app_common::{
     account::Account,
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
-    create_event_attribute,
     nonce::Nonce,
     tx::TransferTx,
 };

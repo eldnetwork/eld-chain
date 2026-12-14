@@ -3,9 +3,9 @@ use crate::app_state::{
     latest_app_state_snapshot_path, latest_app_state_tip_path, AppState, AppStateTip,
 };
 use crate::storage::traits::{CADOStorage, SnapshotChunk, SnapshotMetadata, SnapshotStorage};
-use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::constants::cado::PATH_PREFIX_SNAPSHOT_METADATA;
-use eld_common::error::EldError;
+use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::constants::cado::PATH_PREFIX_SNAPSHOT_METADATA;
+use eld_app_common::error::EldError;
 use hex;
 use sha2::Digest;
 
@@ -221,8 +221,9 @@ impl crate::storage::traits::SnapshotStorageTestExt for RocksDBStorage {
             return Ok(false);
         }
 
-        let paths =
-            self.get_cado_paths_by_prefix(eld_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK)?;
+        let paths = self.get_cado_paths_by_prefix(
+            eld_app_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK,
+        )?;
         for path in paths {
             match self.get_deserialized_cado_by_path::<SnapshotChunk>(path.clone()) {
                 Ok(chunk) => {
@@ -250,8 +251,9 @@ impl crate::storage::traits::SnapshotStorageTestExt for RocksDBStorage {
     }
 
     fn get_snapshot_chunk_count(&self, height: i64) -> Result<u32, EldError> {
-        let paths =
-            self.get_cado_paths_by_prefix(eld_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK)?;
+        let paths = self.get_cado_paths_by_prefix(
+            eld_app_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK,
+        )?;
         let mut count = 0;
 
         for path in paths {
@@ -316,7 +318,7 @@ impl crate::storage::traits::SnapshotStorageTestExt for RocksDBStorage {
             }
 
             let paths = self.get_cado_paths_by_prefix(
-                eld_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK,
+                eld_app_common::constants::cado::PATH_PREFIX_SNAPSHOT_CHUNK,
             )?;
 
             for path in paths {

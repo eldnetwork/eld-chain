@@ -1,7 +1,7 @@
 use std::process;
 
 use abci::{types::ResponseCheckTx, types::ResponseDeliverTx};
-use eld_common::{constants::ELD_CODESPACE, error::EldError};
+use eld_app_common::{constants::ELD_CODESPACE, error::EldError};
 use tracing::error;
 
 /// Handles fatal errors by logging the error and exiting the process with code 1.

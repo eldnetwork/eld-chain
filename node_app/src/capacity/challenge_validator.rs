@@ -1,6 +1,6 @@
-use eld_common::capacity::CapacityProofMerkleTree;
-use eld_common::capacity_merkle_root::CapacityMerkleRoot;
-use eld_common::capacity_proof::{ChunkProof, SlotState};
+use eld_app_common::capacity::CapacityProofMerkleTree;
+use eld_app_common::capacity_merkle_root::CapacityMerkleRoot;
+use eld_app_common::capacity_proof::{ChunkProof, SlotState};
 
 /// Validation result for a challenge proof
 #[derive(Debug, Clone)]

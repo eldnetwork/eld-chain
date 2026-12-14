@@ -1,6 +1,6 @@
 //! Pinboard (post message) HTTP types and client helpers.
 
-use eld_common::tx::PostMessageUserRequest;
+use eld_app_common::tx::PostMessageUserRequest;
 use serde::{Deserialize, Serialize};
 
 /// Parameters for submitting a pinboard message via the CLI or [`crate::facade::ChainClient`].

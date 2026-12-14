@@ -1,6 +1,6 @@
+use eld_app_common::error::EldError;
+use eld_app_common::Address;
 use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
-use eld_common::Address;
 use std::path::Path;
 
 use crate::output::OutputMode;

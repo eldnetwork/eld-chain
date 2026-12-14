@@ -1,11 +1,11 @@
 use crate::app_state::committed_cado_cache::CommittedCadoCache;
 use crate::app_state::AppState;
 use crate::storage::traits::SnapshotStateCounts;
-use eld_common::cado::CadoType;
-use eld_common::cado::{CADOMetadata, CadoBody, DeserializableBin};
-use eld_common::error::EldError;
-use eld_common::namespace::NamespaceRecord;
-use eld_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo, ValidatorInfo};
+use eld_app_common::cado::CadoType;
+use eld_app_common::cado::{CADOMetadata, CadoBody, DeserializableBin};
+use eld_app_common::error::EldError;
+use eld_app_common::namespace::NamespaceRecord;
+use eld_app_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo, ValidatorInfo};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use tracing::{error, info};
@@ -65,7 +65,7 @@ impl AppStateSnapshot {
 
     /// Counts account-like CADOs in the committed cache. Other types are ignored.
     pub fn state_counts(&self) -> SnapshotStateCounts {
-        use eld_common::constants::cado::{
+        use eld_app_common::constants::cado::{
             TYPE_ACCOUNT, TYPE_NAMESPACE, TYPE_STAKING_ACCOUNT, TYPE_STORAGE_STAKING_ACCOUNT,
         };
 
@@ -222,11 +222,11 @@ mod tests {
     use super::*;
     use crate::app_state::AppState;
     use ed25519_dalek::SigningKey;
-    use eld_common::address::Address;
-    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
-    use eld_common::coin::Coin;
-    use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
-    use eld_common::public_key::PublicKey;
+    use eld_app_common::address::Address;
+    use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
+    use eld_app_common::coin::Coin;
+    use eld_app_common::constants::cado::PATH_PREFIX_ACCOUNT;
+    use eld_app_common::public_key::PublicKey;
 
     #[allow(clippy::field_reassign_with_default)]
     fn sample_app_state_for_snapshot() -> AppState {
@@ -294,7 +294,7 @@ mod tests {
             last_merkle_root_update: Some(40),
             registered_block: 30,
             registration_duration: 100,
-            node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+            node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
         };
         state.envelope.capacity_validators = vec![capacity_provider];
 
@@ -359,7 +359,7 @@ mod tests {
 
     #[test]
     fn app_state_snapshot_to_cado_roundtrip() {
-        use eld_common::constants::cado::TYPE_APP_STATE_SNAPSHOT;
+        use eld_app_common::constants::cado::TYPE_APP_STATE_SNAPSHOT;
 
         let state = sample_app_state_for_snapshot();
         let snapshot = AppStateSnapshot::new(&state).expect("snapshot");

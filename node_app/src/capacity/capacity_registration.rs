@@ -1,9 +1,9 @@
+use eld_app_common::error::EldError;
+use eld_app_common::fee::{calculate_dynamic_fee, FeeConfig};
+use eld_app_common::tx::{Payload, RegisterCapacityTx, Tx};
+use eld_app_common::wallet::Wallet;
+use eld_app_common::{Address, CapacityMerkleRoot, CapacitySeed, NodeId};
 use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
-use eld_common::fee::{calculate_dynamic_fee, FeeConfig};
-use eld_common::tx::{Payload, RegisterCapacityTx, Tx};
-use eld_common::wallet::Wallet;
-use eld_common::{Address, CapacityMerkleRoot, CapacitySeed, NodeId};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tracing::{error, info};
@@ -195,8 +195,8 @@ mod tests {
     #[tokio::test]
     async fn test_submit_registration_tx_sets_pending() {
         use ed25519_dalek::SigningKey;
+        use eld_app_common::wallet::Wallet;
         use eld_client::facade::ChainClient;
-        use eld_common::wallet::Wallet;
         use std::sync::Arc;
 
         let service = Arc::new(CapacityRegistrationService::new());
@@ -218,7 +218,7 @@ mod tests {
         };
         let cli = Arc::new(ChainClient::new(
             cli_config,
-            eld_common::fee::FeeConfig::default(),
+            eld_app_common::fee::FeeConfig::default(),
         ));
 
         // Submit registration (will fail due to account not existing)
@@ -237,7 +237,7 @@ mod tests {
                     wallet: &wallet,
                     cli: &cli,
                     chain_id: "test-chain",
-                    fee_config: eld_common::fee::FeeConfig::default(),
+                    fee_config: eld_app_common::fee::FeeConfig::default(),
                 })
                 .await
         });

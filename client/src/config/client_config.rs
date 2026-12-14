@@ -13,13 +13,13 @@ pub const WALLETS_PATH: &str = "wallets/wallets.json";
 pub struct ConsensusConfig {
     pub chain_id: String,
     #[serde(default)]
-    pub fee_config: eld_common::fee::FeeConfig,
+    pub fee_config: eld_app_common::fee::FeeConfig,
 }
 
-pub use eld_common::fee::FeeConfig;
+pub use eld_app_common::fee::FeeConfig;
 
 impl ConsensusConfig {
-    pub fn from_file(file: &str) -> Result<Self, eld_common::error::EldError> {
+    pub fn from_file(file: &str) -> Result<Self, eld_app_common::error::EldError> {
         crate::config::config_loader::load_config_file(file)
     }
 
@@ -28,9 +28,9 @@ impl ConsensusConfig {
         crate::config::config_loader::load_config_file_for_test(file)
     }
 
-    pub fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    pub fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         if self.chain_id.trim().is_empty() {
-            return eld_common::error::EldError::validation_error(
+            return eld_app_common::error::EldError::validation_error(
                 "chain_id",
                 "empty",
                 "Chain ID cannot be empty in consensus config",
@@ -42,7 +42,7 @@ impl ConsensusConfig {
 }
 
 impl crate::config::config_loader::ConfigValidator for ConsensusConfig {
-    fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         ConsensusConfig::validate(self)
     }
 }
@@ -72,7 +72,7 @@ pub struct ClientConfig {
 }
 
 impl ClientConfig {
-    pub fn from_file(file: &str) -> Result<Self, eld_common::error::EldError> {
+    pub fn from_file(file: &str) -> Result<Self, eld_app_common::error::EldError> {
         crate::config::config_loader::load_config_file(file)
     }
 
@@ -81,7 +81,7 @@ impl ClientConfig {
         crate::config::config_loader::load_config_file_for_test(file)
     }
 
-    pub fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    pub fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         resolve_node_base_url(self.node_url.as_deref(), &self.node_host, &self.node_port)?;
         resolve_app_base_url(
             self.app_url.as_deref(),
@@ -99,11 +99,11 @@ impl ClientConfig {
         Ok(())
     }
 
-    pub fn get_node_url(&self) -> Result<String, eld_common::error::EldError> {
+    pub fn get_node_url(&self) -> Result<String, eld_app_common::error::EldError> {
         resolve_node_base_url(self.node_url.as_deref(), &self.node_host, &self.node_port)
     }
 
-    pub fn get_app_base_url(&self) -> Result<String, eld_common::error::EldError> {
+    pub fn get_app_base_url(&self) -> Result<String, eld_app_common::error::EldError> {
         resolve_app_base_url(
             self.app_url.as_deref(),
             self.node_url.as_deref(),
@@ -113,7 +113,7 @@ impl ClientConfig {
         )
     }
 
-    pub fn get_faucet_request_url(&self) -> Result<String, eld_common::error::EldError> {
+    pub fn get_faucet_request_url(&self) -> Result<String, eld_app_common::error::EldError> {
         resolve_faucet_request_url(
             self.faucet_url.as_deref(),
             &self.faucet_host,
@@ -124,7 +124,7 @@ impl ClientConfig {
 }
 
 impl crate::config::config_loader::ConfigValidator for ClientConfig {
-    fn validate(&self) -> Result<(), eld_common::error::EldError> {
+    fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
         ClientConfig::validate(self)
     }
 }
@@ -139,12 +139,12 @@ pub struct ClientSetup {
 fn client_setup_from_paths(
     cli_config_path: &str,
     consensus_config_path: &str,
-) -> Result<ClientSetup, eld_common::error::EldError> {
+) -> Result<ClientSetup, eld_app_common::error::EldError> {
     let mut config = ClientConfig::from_file(cli_config_path)?;
     let consensus_config = ConsensusConfig::from_file(consensus_config_path)?;
     config.chain_id = consensus_config.chain_id;
     if config.chain_id.is_empty() {
-        return Err(eld_common::error::EldError::make_validation_error(
+        return Err(eld_app_common::error::EldError::make_validation_error(
             "chain_id",
             "empty",
             "Chain ID cannot be empty",
@@ -157,14 +157,14 @@ fn client_setup_from_paths(
 }
 
 /// Load `config/config.json` and `config/consensus_config.json` from the process CWD.
-pub fn get_client_setup() -> Result<ClientSetup, eld_common::error::EldError> {
+pub fn get_client_setup() -> Result<ClientSetup, eld_app_common::error::EldError> {
     get_client_setup_from_arg(DEFAULT_CONFIG_PATH)
 }
 
 /// Load a CLI config file and the default consensus config from the process CWD.
 pub fn get_client_setup_from_arg(
     cli_config_path: &str,
-) -> Result<ClientSetup, eld_common::error::EldError> {
+) -> Result<ClientSetup, eld_app_common::error::EldError> {
     client_setup_from_paths(cli_config_path, CONSENSUS_CONFIG_PATH)
 }
 
@@ -172,22 +172,24 @@ pub fn get_client_setup_from_arg(
 pub fn load_client_setup(
     cli_config_path: &str,
     consensus_config_path: &str,
-) -> Result<ClientSetup, eld_common::error::EldError> {
+) -> Result<ClientSetup, eld_app_common::error::EldError> {
     client_setup_from_paths(cli_config_path, consensus_config_path)
 }
 
-pub fn get_config() -> Result<ClientConfig, eld_common::error::EldError> {
+pub fn get_config() -> Result<ClientConfig, eld_app_common::error::EldError> {
     Ok(get_client_setup()?.config)
 }
 
-pub fn get_config_from_arg(config_path: &str) -> Result<ClientConfig, eld_common::error::EldError> {
+pub fn get_config_from_arg(
+    config_path: &str,
+) -> Result<ClientConfig, eld_app_common::error::EldError> {
     Ok(get_client_setup_from_arg(config_path)?.config)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eld_common::constants::test::MOCK_CHAIN_ID;
+    use eld_app_common::constants::test::MOCK_CHAIN_ID;
     use std::fs;
     use tempfile::NamedTempFile;
 

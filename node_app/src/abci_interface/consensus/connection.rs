@@ -6,7 +6,7 @@ use crate::capacity::capacity_manager::CapacityManager;
 use crate::config::ConsensusConfig;
 use crate::node_identity::LocalNodeIdentity;
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::protocol_constants::ProtocolHandle;
+use eld_app_common::protocol_constants::ProtocolHandle;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Instant;
@@ -85,11 +85,13 @@ where
         }
     }
 
-    pub(crate) fn protocol_constants(&self) -> &eld_common::protocol_constants::ProtocolConstants {
+    pub(crate) fn protocol_constants(
+        &self,
+    ) -> &eld_app_common::protocol_constants::ProtocolConstants {
         match self.protocol.get() {
             Some(constants) => constants,
             None => crate::errors::handle_fatal_eld_error(
-                eld_common::error::EldError::InitializationError {
+                eld_app_common::error::EldError::InitializationError {
                     component: "protocol_constants".into(),
                     details: "protocol constants are not loaded".into(),
                 },

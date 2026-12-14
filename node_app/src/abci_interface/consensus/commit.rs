@@ -7,9 +7,9 @@ use crate::app_state::{
 use crate::errors::handle_fatal_eld_error;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::*;
-use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::error::EldError;
+use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoType};
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::error::EldError;
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 use tracing::{debug, error, info, warn};
@@ -130,7 +130,7 @@ where
         let _cado_cache_size = current_state.envelope.cado_cache.len();
 
         for (key, cado) in &current_state.envelope.cado_cache {
-            if eld_common::cado::is_infrastructure_cado_path(key) {
+            if eld_app_common::cado::is_infrastructure_cado_path(key) {
                 warn!(
                     cado_path = %key,
                     "Skipping infrastructure CADO during commit storage write"
@@ -325,18 +325,18 @@ where
                 .collect();
 
             for (namespace_slug, record) in namespace_entries {
-                let path = match eld_common::namespace::slug_to_namespace_cadopath(&namespace_slug)
-                {
-                    Ok(path) => path,
-                    Err(e) => {
-                        error!(
-                            namespace_slug = %namespace_slug,
-                            error = %e,
-                            "COMMIT_ERROR: invalid namespace registry path (skipping)"
-                        );
-                        continue;
-                    }
-                };
+                let path =
+                    match eld_app_common::namespace::slug_to_namespace_cadopath(&namespace_slug) {
+                        Ok(path) => path,
+                        Err(e) => {
+                            error!(
+                                namespace_slug = %namespace_slug,
+                                error = %e,
+                                "COMMIT_ERROR: invalid namespace registry path (skipping)"
+                            );
+                            continue;
+                        }
+                    };
 
                 let payload = match record.serialize_bin() {
                     Ok(bytes) => bytes,
@@ -395,7 +395,7 @@ where
             let Ok(key_str) = std::str::from_utf8(key_bytes) else {
                 continue;
             };
-            if eld_common::cado::is_infrastructure_cado_path(key_str) {
+            if eld_app_common::cado::is_infrastructure_cado_path(key_str) {
                 warn!(
                     path = %key_str,
                     "Skipping infrastructure CADO during commit merge into committed_cado_cache"
@@ -417,7 +417,7 @@ where
 
         // Merkle Patricia Trie (incremental root for AppStateTip)
         for (key_str, cado) in &current_state.envelope.cado_cache {
-            if eld_common::cado::is_infrastructure_cado_path(key_str) {
+            if eld_app_common::cado::is_infrastructure_cado_path(key_str) {
                 continue;
             }
             let value_hash = cado.content_hash();

@@ -11,9 +11,9 @@ use axum::{
     http::HeaderMap,
     Json,
 };
-use eld_common::cado::{epoch_record_path_name, CadoPath, CadoPathKey, CadoType};
-use eld_common::protocol_constants::ProtocolHandle;
-use eld_common::validator::EpochRecord;
+use eld_app_common::cado::{epoch_record_path_name, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::protocol_constants::ProtocolHandle;
+use eld_app_common::validator::EpochRecord;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;

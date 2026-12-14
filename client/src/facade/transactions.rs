@@ -3,11 +3,11 @@
 use super::submitted_tx::SubmittedTx;
 use super::ChainClient;
 use crate::api::abci::AbciHttpApi;
-use eld_common::address::Address;
-use eld_common::capacity_proof::ChunkProof;
-use eld_common::constants::tx_type;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::tx::{CapacityProofTx, Payload, StakeTx, TransferTx, Tx, UnstakeTx};
+use eld_app_common::address::Address;
+use eld_app_common::capacity_proof::ChunkProof;
+use eld_app_common::constants::tx_type;
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::tx::{CapacityProofTx, Payload, StakeTx, TransferTx, Tx, UnstakeTx};
 
 pub(crate) async fn transfer(
     client: &ChainClient,
@@ -15,7 +15,7 @@ pub(crate) async fn transfer(
     recipient: String,
     amount: u128,
 ) -> Result<SubmittedTx, EldError> {
-    eld_common::validation::validate_address(&recipient)?;
+    eld_app_common::validation::validate_address(&recipient)?;
 
     let recipient_address = Address::parse_hex_str(&recipient).map_err(|e| {
         ErrorBuilder::validation_error("recipient address", &recipient, &e.to_string())
@@ -32,7 +32,7 @@ pub(crate) async fn transfer(
     let mut tx = Tx::new(next_nonce, Payload::new(transfer), wallet.verifying_key());
 
     let dynamic_fee =
-        eld_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
+        eld_app_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
             ErrorBuilder::transaction_error(
                 tx_type::TX_TYPE_TRANSFER,
                 &format!("Failed to calculate dynamic fee: {e}"),
@@ -93,7 +93,7 @@ pub(crate) async fn submit_capacity_proof(
     let mut tx = Tx::new(next_nonce, Payload::new(proof), wallet.verifying_key());
 
     let dynamic_fee =
-        eld_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
+        eld_app_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
             ErrorBuilder::transaction_error(
                 tx_type::TX_TYPE_CAPACITY_PROOF,
                 &format!("Failed to calculate dynamic fee: {e}"),
@@ -175,7 +175,7 @@ pub(crate) async fn stake(
     let mut tx = Tx::new(next_nonce, Payload::new(stake_tx), wallet.verifying_key());
 
     let dynamic_fee =
-        eld_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
+        eld_app_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
             ErrorBuilder::transaction_error(
                 tx_type::TX_TYPE_STAKE,
                 &format!("Failed to calculate dynamic fee: {e}"),
@@ -220,7 +220,7 @@ pub(crate) async fn unstake(
     let mut tx = Tx::new(next_nonce, Payload::new(unstake_tx), wallet.verifying_key());
 
     let dynamic_fee =
-        eld_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
+        eld_app_common::fee::calculate_dynamic_fee(&tx, &client.fee_config).map_err(|e| {
             ErrorBuilder::transaction_error(
                 "Unstake",
                 &format!("Failed to calculate dynamic fee: {e}"),

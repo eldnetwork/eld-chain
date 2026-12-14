@@ -44,8 +44,8 @@ impl Default for StorageLimits {
 }
 
 impl StorageLimits {
-    pub fn validate(&self) -> Result<(), eld_common::error::EldError> {
-        use eld_common::validation::validate_positive_integer;
+    pub fn validate(&self) -> Result<(), eld_app_common::error::EldError> {
+        use eld_app_common::validation::validate_positive_integer;
 
         // Validate max_prefix_results
         validate_positive_integer(

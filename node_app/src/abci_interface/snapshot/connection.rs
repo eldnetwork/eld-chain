@@ -3,7 +3,7 @@ use crate::app_state::frontier_snapshot::{self, FrontierSnapshotStore};
 use crate::app_state::AppState;
 use crate::storage::traits::{ConsensusConnectionStorage, SnapshotChunk};
 use abci::{async_api::Snapshot, async_trait, types::*};
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use std::sync::{Arc, Mutex};

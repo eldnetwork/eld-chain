@@ -2,9 +2,9 @@ use crate::indexer::{IndexedEvent, IndexedTransaction, TransactionStatus};
 use crate::storage::rocksdb::RocksDBStorage;
 use crate::storage::traits::TransactionIndexerStorage;
 use abci::types::Event;
-use eld_common::address::Address;
-use eld_common::error::EldError;
-use eld_common::tx::Tx;
+use eld_app_common::address::Address;
+use eld_app_common::error::EldError;
+use eld_app_common::tx::Tx;
 use std::sync::Arc;
 
 /// Transaction indexer for storing and querying indexed transactions

@@ -8,14 +8,14 @@ use axum::{
     http::HeaderMap,
     Json,
 };
-use eld_common::Address;
+use eld_app_common::Address;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use tracing::{debug, error};
 
 fn protocol_reward_per_proof(
-    protocol: &eld_common::protocol_constants::ProtocolHandle,
+    protocol: &eld_app_common::protocol_constants::ProtocolHandle,
 ) -> Result<u128, ApiError> {
     protocol
         .get()
@@ -281,7 +281,7 @@ pub(crate) async fn handle_get_transaction(
 /// Handler for `GET /v1/capacity/verified-proof-rewards/sum` — O(1) lifetime network-wide rollup.
 pub(crate) async fn handle_get_verified_proof_rewards_sum(
     State(indexer): State<Option<Arc<TransactionIndexer>>>,
-    State(protocol): State<eld_common::protocol_constants::ProtocolHandle>,
+    State(protocol): State<eld_app_common::protocol_constants::ProtocolHandle>,
     State(rate_limit_state): State<Arc<RwLock<RateLimitState>>>,
     headers: HeaderMap,
 ) -> Result<Json<VerifiedProofRewardsSumResponse>, ApiError> {
@@ -312,7 +312,7 @@ pub(crate) async fn handle_get_verified_proof_rewards_sum(
 /// Handler for `GET /v1/capacity/verified-proof-rewards/{address}`.
 pub(crate) async fn handle_get_verified_proof_rewards(
     State(indexer): State<Option<Arc<TransactionIndexer>>>,
-    State(protocol): State<eld_common::protocol_constants::ProtocolHandle>,
+    State(protocol): State<eld_app_common::protocol_constants::ProtocolHandle>,
     State(rate_limit_state): State<Arc<RwLock<RateLimitState>>>,
     headers: HeaderMap,
     extract::Path(address): extract::Path<String>,

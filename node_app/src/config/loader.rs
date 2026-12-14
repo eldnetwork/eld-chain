@@ -1,6 +1,6 @@
 //! Node-local JSON config loading and validation (not part of `eld-client` public API).
 
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::de::DeserializeOwned;
 use std::fs;
 

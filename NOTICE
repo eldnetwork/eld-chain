@@ -5,10 +5,10 @@ This product includes code adapted from:
 
 - rust-cardano (Input Output HK), MIT License
   https://github.com/input-output-hk/rust-cardano
-  Used in `common/src/coin.rs`.
+  Used in sibling `eld-app-common` (`src/coin.rs`).
 
 - Crypto.com modifications to that Coin type, Apache License 2.0
   Copyright (c) 2018-2020 Crypto.com
-  Used in `common/src/coin.rs`.
+  Used in sibling `eld-app-common` (`src/coin.rs`).
 
-See `common/src/coin.rs` for the original file headers.
+See `eld-tendermint-rs/crates/app-common/NOTICE` and `src/coin.rs` for the original file headers.

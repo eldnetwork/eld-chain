@@ -1,7 +1,7 @@
+use eld_app_common::error::EldError;
+use eld_app_common::validation::{validate_ip_or_hostname, validate_port};
 use eld_client::config::{ClientConfig, WALLETS_PATH};
 use eld_client::endpoint::resolve_node_base_url;
-use eld_common::error::EldError;
-use eld_common::validation::{validate_ip_or_hostname, validate_port};
 use serde::Deserialize;
 use std::env;
 use std::fs;

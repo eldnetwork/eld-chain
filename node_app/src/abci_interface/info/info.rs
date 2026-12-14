@@ -12,10 +12,10 @@ use crate::abci_interface::chain_tip::ChainTip;
 use crate::app_state::{AppState, FrontierSnapshotStore};
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::{async_api::Info, async_trait, types::*};
-use eld_common::address::Address;
-use eld_common::constants::abci_query;
-use eld_common::error::EldError;
-use eld_common::protocol_constants::ProtocolHandle;
+use eld_app_common::address::Address;
+use eld_app_common::constants::abci_query;
+use eld_app_common::error::EldError;
+use eld_app_common::protocol_constants::ProtocolHandle;
 use serde::{Deserialize, Serialize};
 use std::str;
 use std::sync::{Arc, Mutex};
@@ -279,7 +279,7 @@ impl EldAbciQuery {
             }
             Self::EpochInfo { path, data } => {
                 let Some(protocol) = conn.protocol.get() else {
-                    return Err(eld_common::error::EldError::InitializationError {
+                    return Err(eld_app_common::error::EldError::InitializationError {
                         component: "protocol_constants".into(),
                         details: "protocol constants are not loaded".into(),
                     });

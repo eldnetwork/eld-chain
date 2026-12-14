@@ -1,8 +1,8 @@
 use super::info::{payload_ok, payload_ok_info, QueryProcessorResult};
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::cado::CadoPath;
-use eld_common::error::EldError;
-use eld_common::utils::to_json_string;
+use eld_app_common::cado::CadoPath;
+use eld_app_common::error::EldError;
+use eld_app_common::utils::to_json_string;
 use tracing::error;
 
 pub(crate) fn process_cado_query<S>(

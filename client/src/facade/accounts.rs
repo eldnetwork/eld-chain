@@ -2,9 +2,9 @@
 
 use super::ChainClient;
 use crate::api::abci::AbciInfoWrapper;
-use eld_common::account::Account;
-use eld_common::error::EldError;
-use eld_common::staking_account::StakingAccount;
+use eld_app_common::account::Account;
+use eld_app_common::error::EldError;
+use eld_app_common::staking_account::StakingAccount;
 
 pub(crate) async fn get_abci_info(client: &ChainClient) -> Result<AbciInfoWrapper, EldError> {
     crate::api::abci::query::get_abci_info(&client.config).await

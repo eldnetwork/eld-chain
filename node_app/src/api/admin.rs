@@ -10,10 +10,10 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use eld_common::address::Address;
-use eld_common::capacity::slot_allocator::SlotAllocator;
-use eld_common::capacity_proof::SlotState;
-use eld_common::error::EldError;
+use eld_app_common::address::Address;
+use eld_app_common::capacity::slot_allocator::SlotAllocator;
+use eld_app_common::capacity_proof::SlotState;
+use eld_app_common::error::EldError;
 use serde::Serialize;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

@@ -1,6 +1,6 @@
 use crate::storage::cado_key_generator::CADOKeyGenerator;
-use eld_common::cado::{CADOKeys, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::error::EldError;
+use eld_app_common::cado::{CADOKeys, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::error::EldError;
 use rocksdb::{Transaction, TransactionDB};
 use tracing::{error, info, warn};
 
@@ -65,7 +65,7 @@ impl RocksDBStorage {
         }
 
         // Verify cryptographic signature
-        if let Err(e) = eld_common::validation::verify_cado_deletion_signature(
+        if let Err(e) = eld_app_common::validation::verify_cado_deletion_signature(
             path.as_str(),
             owner,
             signature,
@@ -333,7 +333,7 @@ impl RocksDBStorage {
         }
 
         // Verify cryptographic signature
-        if let Err(e) = eld_common::validation::verify_cado_deletion_signature(
+        if let Err(e) = eld_app_common::validation::verify_cado_deletion_signature(
             path.as_str(),
             owner,
             signature,

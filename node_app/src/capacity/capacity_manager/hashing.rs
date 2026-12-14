@@ -1,8 +1,8 @@
 use super::CapacityManager;
 use blake3::Hasher as Blake3Hasher;
-use eld_common::address::Address;
-use eld_common::constants::pinboard::MAX_CHUNK_SIZE;
-use eld_common::CapacitySeed;
+use eld_app_common::address::Address;
+use eld_app_common::constants::pinboard::MAX_CHUNK_SIZE;
+use eld_app_common::CapacitySeed;
 use sha2::{Digest, Sha256};
 
 impl CapacityManager {

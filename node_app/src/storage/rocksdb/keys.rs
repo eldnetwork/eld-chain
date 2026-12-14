@@ -1,6 +1,6 @@
-use eld_common::address::Address;
-use eld_common::cado::{epoch_from_record_path_name, CadoPath};
-use eld_common::constants::cado::{LATEST, PATH_PREFIX_EPOCH_RECORD, TYPE_EPOCH_RECORD};
+use eld_app_common::address::Address;
+use eld_app_common::cado::{epoch_from_record_path_name, CadoPath};
+use eld_app_common::constants::cado::{LATEST, PATH_PREFIX_EPOCH_RECORD, TYPE_EPOCH_RECORD};
 use rocksdb::ReadOptions;
 
 use super::RocksDBStorage;

@@ -4,8 +4,8 @@ use crate::app_state::envelope::AppStateEnvelope;
 use crate::app_state::{latest_app_state_snapshot_path, latest_app_state_tip_path, AppStateTip};
 use crate::errors::handle_fatal_eld_error;
 use crate::storage::traits::CADOStorage;
-use eld_common::error::EldError;
-use eld_common::storage::AccountStorage;
+use eld_app_common::error::EldError;
+use eld_app_common::storage::AccountStorage;
 use serde::{Deserialize, Serialize};
 use tracing::{error, info};
 

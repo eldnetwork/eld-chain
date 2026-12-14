@@ -1,6 +1,6 @@
 //! Node process runtime settings: capacity storage, indexer, and HTTP CORS.
 
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::{Deserialize, Serialize};
 use url::Url;
 

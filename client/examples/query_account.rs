@@ -6,9 +6,9 @@
 //! cargo run -p eld-client --example query_account -- 0xYourAddress
 //! ```
 
+use eld_app_common::fee::FeeConfig;
 use eld_client::config::ClientConfig;
 use eld_client::ChainClient;
-use eld_common::fee::FeeConfig;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

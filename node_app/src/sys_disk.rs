@@ -1,6 +1,6 @@
 //! Filesystem capacity via `statvfs` (Unix) and directory tree size helpers.
 
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use std::path::Path;
 
 /// Recursive sum of file sizes under `path` (directories traversed; symlinks not followed specially).

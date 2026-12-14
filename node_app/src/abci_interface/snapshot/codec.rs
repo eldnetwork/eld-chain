@@ -1,5 +1,5 @@
 use crate::app_state::app_state_snapshot::AppStateSnapshot;
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use serde::{Deserialize, Serialize};
 
 pub const SNAPSHOT_FORMAT_VERSION: u32 = 2;

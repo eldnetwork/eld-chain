@@ -14,8 +14,9 @@ use std::sync::{Arc, Mutex, RwLock};
 use crate::node_identity::LocalNodeIdentity;
 
 use abci::async_api::Server;
-use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::error::{EldError, ErrorBuilder};
+use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::protocol_constants::ProtocolHandle;
 use tokio::sync::{mpsc, oneshot};
 use tracing::{error, info};
 
@@ -26,10 +27,22 @@ use crate::errors::handle_fatal_eld_error;
 use crate::storage::traits::ConsensusConnectionStorage;
 use chain_tip::ChainTip;
 use content::{ContentConnection, ContentContext, ContentTempStorage};
-use eld_common::protocol_constants::ProtocolHandle;
 use info::InfoConnection;
 use mempool::MempoolConnection;
 use snapshot::{SnapshotConnection, SnapshotConnectionNewContext, SnapshotManager};
+
+/// Builds an indexed ABCI (`abci-rs`) event attribute from UTF-8 key and value strings.
+///
+/// Wire construction lives in [`eld_app_common::tx::create_event_attribute`]; this converts
+/// into the ABCI socket type used by `eld-node`.
+pub fn create_event_attribute(key: String, value: String) -> abci::types::EventAttribute {
+    let attr = eld_app_common::tx::create_event_attribute(key, value);
+    abci::types::EventAttribute {
+        key: attr.key,
+        value: attr.value,
+        index: attr.index,
+    }
+}
 
 /// Inputs for [`init_abci_server`].
 pub struct AbciServerInitContext<S, C>
@@ -116,7 +129,7 @@ where
             Err(e) => handle_fatal_eld_error(e.into()),
         };
 
-        let mut ordered_accounts: Vec<(&String, &eld_common::account::Account)> =
+        let mut ordered_accounts: Vec<(&String, &eld_app_common::account::Account)> =
             accounts.iter().collect();
         ordered_accounts.sort_by(|(left_name, left_account), (right_name, right_account)| {
             left_account
@@ -240,8 +253,8 @@ mod tests {
     use crate::node_identity::LocalNodeIdentity;
     use crate::storage::hybrid_storage::HybridStorage;
     use crate::storage::rocksdb::RocksDBStorage;
+    use eld_app_common::capacity::CapacityConfig;
     use eld_client::config::ClientConfig;
-    use eld_common::capacity::CapacityConfig;
     use std::collections::HashMap;
     use std::sync::RwLock;
     use tempfile::TempDir;
@@ -286,11 +299,11 @@ mod tests {
         };
         let cli = Arc::new(eld_client::facade::ChainClient::new(
             cli_config,
-            eld_common::fee::FeeConfig::default(),
+            eld_app_common::fee::FeeConfig::default(),
         ));
         let local_identity = Arc::new(RwLock::new(LocalNodeIdentity::default()));
 
-        use eld_common::address::Address;
+        use eld_app_common::address::Address;
 
         let test_provider =
             Address::parse_hex_str("0xcccccccccccccccccccccccccccccccccccccccc").expect("provider");
@@ -308,13 +321,13 @@ mod tests {
             "wallet1".to_string(),
             cli,
             consensus_config_arc.clone(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
         ));
 
         // This should succeed with a valid config
         let result = init_abci_server(AbciServerInitContext {
             consensus_config: consensus_config_arc,
-            protocol: eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            protocol: eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             storage: storage.clone(),
             content_temp_storage: storage.clone(),
             snapshot_manager: Arc::new(SnapshotManager::new(storage)),
@@ -334,11 +347,11 @@ mod tests {
     #[tokio::test]
     async fn fresh_start_stages_config_accounts_without_db_persist() {
         use crate::storage::traits::CADOStorage;
-        use eld_common::account::Account;
-        use eld_common::address::Address;
-        use eld_common::cado::{CadoPath, CadoPathKey, CadoType};
-        use eld_common::coin::Coin;
-        use eld_common::nonce::Nonce;
+        use eld_app_common::account::Account;
+        use eld_app_common::address::Address;
+        use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
+        use eld_app_common::coin::Coin;
+        use eld_app_common::nonce::Nonce;
 
         let temp_dir = TempDir::new().unwrap();
         let valid_path = temp_dir.path().join("fresh_start_rocksdb");
@@ -380,7 +393,7 @@ mod tests {
         };
         let cli = Arc::new(eld_client::facade::ChainClient::new(
             cli_config,
-            eld_common::fee::FeeConfig::default(),
+            eld_app_common::fee::FeeConfig::default(),
         ));
         let local_identity = Arc::new(RwLock::new(LocalNodeIdentity::default()));
 
@@ -400,13 +413,13 @@ mod tests {
             "wallet1".to_string(),
             cli,
             consensus_config_arc.clone(),
-            eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
         ));
 
         let committed_state = Arc::new(Mutex::new(AppState::default()));
         init_abci_server(AbciServerInitContext {
             consensus_config: consensus_config_arc,
-            protocol: eld_common::protocol_constants::ProtocolHandle::installed_local_dev(),
+            protocol: eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             storage: storage.clone(),
             content_temp_storage: storage.clone(),
             snapshot_manager: Arc::new(SnapshotManager::new(storage.clone())),

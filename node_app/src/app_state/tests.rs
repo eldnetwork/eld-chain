@@ -6,14 +6,14 @@ use crate::app_state::app_state_snapshot::AppStateSnapshot;
 use crate::storage::hybrid_storage::HybridStorage;
 use crate::storage::rocksdb::RocksDBStorage;
 use crate::storage::traits::CADOStorage;
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::coin::Coin;
-use eld_common::constants::cado::PATH_PREFIX_ACCOUNT;
-use eld_common::error::EldError;
-use eld_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
-use eld_common::nonce::Nonce;
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::coin::Coin;
+use eld_app_common::constants::cado::PATH_PREFIX_ACCOUNT;
+use eld_app_common::error::EldError;
+use eld_app_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
+use eld_app_common::nonce::Nonce;
 use rocksdb::Transaction;
 
 // Simple mock storage for testing
@@ -54,7 +54,7 @@ impl CADOStorage for MockStorage {
         _order: crate::storage::traits::EpochRecordListOrder,
         _after_epoch: Option<i64>,
         _fetch_limit: usize,
-    ) -> Result<Vec<eld_common::validator::EpochRecord>, EldError> {
+    ) -> Result<Vec<eld_app_common::validator::EpochRecord>, EldError> {
         Ok(vec![])
     }
 
@@ -149,8 +149,8 @@ impl CADOStorage for MockStorage {
 
 #[test]
 fn has_cado_in_working_set_checks_staged_and_committed_cache() {
-    use eld_common::address::Address;
-    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+    use eld_app_common::address::Address;
+    use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
 
     let address =
         Address::parse_hex_str("0x1234567890123456789012345678901234567890").expect("address");
@@ -654,7 +654,7 @@ fn resolve_namespace_prefers_block_cache() {
 
 #[test]
 fn insert_epoch_records_index_from_path_inserts_valid_epoch_paths_only() {
-    use eld_common::cado::epoch_record_path_name;
+    use eld_app_common::cado::epoch_record_path_name;
 
     let mut envelope = AppStateEnvelope::default();
 
@@ -699,7 +699,7 @@ fn insert_epoch_records_index_from_path_inserts_valid_epoch_paths_only() {
 
 #[test]
 fn prune_data_between_drops_epochs_fully_inside_the_window() {
-    use eld_common::cado::epoch_record_path_name;
+    use eld_app_common::cado::epoch_record_path_name;
 
     let blocks_per_epoch = 10i64;
     let mut envelope = AppStateEnvelope::default();
@@ -780,7 +780,7 @@ fn prune_data_between_drops_epochs_fully_inside_the_window() {
 
 #[test]
 fn prune_capped_at_two_epoch_ceiling_keeps_previous_and_current() {
-    use eld_common::cado::epoch_record_path_name;
+    use eld_app_common::cado::epoch_record_path_name;
 
     // Same math EndBlock uses: tip in epoch 4 with B=10, frontier near tip.
     let blocks_per_epoch = 10i64;
@@ -854,8 +854,8 @@ fn collect_epoch_numbers_uses_index_when_populated() {
 
 #[test]
 fn epoch_records_index_collects_committed_and_staged_epochs() {
-    use eld_common::cado::epoch_record_path_name;
-    use eld_common::constants::cado::LATEST;
+    use eld_app_common::cado::epoch_record_path_name;
+    use eld_app_common::constants::cado::LATEST;
 
     let mut committed = AppStateEnvelope::default();
     for epoch in [0i64, 2] {
@@ -882,7 +882,7 @@ fn epoch_records_index_collects_committed_and_staged_epochs() {
 }
 
 fn insert_test_epoch_cado(envelope: &mut AppStateEnvelope, epoch: i64) {
-    use eld_common::cado::epoch_record_path_name;
+    use eld_app_common::cado::epoch_record_path_name;
 
     let key = epoch_record_path_name(epoch).expect("name");
     let path = CadoPath::new(CadoType::EpochRecord, CadoPathKey::Name(&key)).expect("path");

@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, RwLock};
 
+use eld_app_common::error::EldError;
 use eld_client::api::abci::AbciHttpApi;
-use eld_common::error::EldError;
 use tokio::sync::oneshot;
 use tracing::{error, info, warn};
 

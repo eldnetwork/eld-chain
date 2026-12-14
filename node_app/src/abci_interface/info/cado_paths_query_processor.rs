@@ -1,8 +1,8 @@
 use super::abci_rate_limiting::{AbciQueryType, ResultLimiter};
 use super::info::{payload_ok_info, QueryProcessorResult};
 use crate::storage::traits::ConsensusConnectionStorage;
-use eld_common::error::EldError;
-use eld_common::utils::to_json_string;
+use eld_app_common::error::EldError;
+use eld_app_common::utils::to_json_string;
 use tracing::info;
 
 pub(crate) fn process_cado_paths_query<S>(

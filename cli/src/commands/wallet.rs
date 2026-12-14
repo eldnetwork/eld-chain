@@ -1,5 +1,5 @@
+use eld_app_common::error::{EldError, ErrorBuilder};
 use eld_client::facade::ChainClient;
-use eld_common::error::{EldError, ErrorBuilder};
 use std::io::IsTerminal;
 use std::path::Path;
 

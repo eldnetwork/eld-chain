@@ -1,5 +1,5 @@
-use eld_common::cado::{CADOKeys, CadoBody, CadoPath};
-use eld_common::error::EldError;
+use eld_app_common::cado::{CADOKeys, CadoBody, CadoPath};
+use eld_app_common::error::EldError;
 use sha2::{Digest, Sha256};
 use tracing::info;
 /*
@@ -295,11 +295,11 @@ impl KeyGenerator for AppStateTipKeyGenerator {
 mod tests {
     use super::*;
     use crate::app_state::latest_epoch_record_path;
-    use eld_common::address::Address;
-    use eld_common::cado::{epoch_record_path_name, CADOMetadata, CadoPathKey, CadoType};
-    use eld_common::error::EldError;
-    use eld_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
-    use eld_common::validator::EpochRecord;
+    use eld_app_common::address::Address;
+    use eld_app_common::cado::{epoch_record_path_name, CADOMetadata, CadoPathKey, CadoType};
+    use eld_app_common::error::EldError;
+    use eld_app_common::namespace::{slug_to_namespace_cadopath, NamespaceRecord};
+    use eld_app_common::validator::EpochRecord;
 
     #[test]
     fn epoch_record_immutable_cado_generates_storage_keys() {

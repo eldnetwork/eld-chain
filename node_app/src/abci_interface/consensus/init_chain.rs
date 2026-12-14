@@ -3,14 +3,14 @@ use crate::errors::handle_fatal_eld_error;
 use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::*;
 use ed25519_dalek::VerifyingKey;
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_common::coin::Coin;
-use eld_common::error::{EldError, ErrorBuilder};
-use eld_common::nonce::Nonce;
-use eld_common::protocol_constants::ProtocolConstants;
-use eld_common::validator::ValidatorInfo;
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+use eld_app_common::coin::Coin;
+use eld_app_common::error::{EldError, ErrorBuilder};
+use eld_app_common::nonce::Nonce;
+use eld_app_common::protocol_constants::ProtocolConstants;
+use eld_app_common::validator::ValidatorInfo;
 use tracing::{error, info, warn};
 
 impl<S> ConsensusConnection<S>

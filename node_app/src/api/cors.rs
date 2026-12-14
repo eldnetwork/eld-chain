@@ -1,7 +1,7 @@
 //! Browser CORS for the Axum content API.
 
 use axum::http::{header, HeaderValue, Method};
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use crate::config::HttpCorsConfig;

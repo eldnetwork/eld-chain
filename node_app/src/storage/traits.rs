@@ -1,14 +1,14 @@
 use crate::app_state::AppState;
 use crate::indexer::{IndexedEvent, IndexedTransaction, TransactionStatus};
 use bincode;
-use eld_common::address::Address;
-use eld_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, DeserializableBin};
-use eld_common::error::EldError;
-use eld_common::pinboard::PinboardMessageMetadata;
-use eld_common::protocol_constants::ProtocolConstants;
-use eld_common::storage::AccountStorage;
-use eld_common::tx::Tx;
-use eld_common::validator::EpochRecord;
+use eld_app_common::address::Address;
+use eld_app_common::cado::{CADOMap, CADOMetadata, CadoBody, CadoPath, DeserializableBin};
+use eld_app_common::error::EldError;
+use eld_app_common::pinboard::PinboardMessageMetadata;
+use eld_app_common::protocol_constants::ProtocolConstants;
+use eld_app_common::storage::AccountStorage;
+use eld_app_common::tx::Tx;
+use eld_app_common::validator::EpochRecord;
 use rocksdb::Transaction;
 use serde::{Deserialize, Serialize};
 use std::str;
@@ -175,7 +175,7 @@ pub trait CADOStorage: Send + Sync + 'static {
         &self,
         path: CadoPath,
     ) -> Result<T, EldError> {
-        use eld_common::cado::DeserializeBinSliceExt;
+        use eld_app_common::cado::DeserializeBinSliceExt;
 
         let cado = self
             .get_cado_by_path(path.clone())?
