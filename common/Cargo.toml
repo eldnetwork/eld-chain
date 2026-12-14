@@ -4,7 +4,7 @@ version = "0.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Shared types, transaction wire format, and validation for Eld"
+description = "Re-exports eld-app-common plus Tendermint/abci-rs helpers for Eld"
 readme = "README.md"
 authors.workspace = true
 repository.workspace = true
@@ -28,30 +28,10 @@ all-features = false
 rustdoc-args = ["--generate-link-to-definition"]
 
 [dependencies]
-num-traits = "0.2"
-serde = { workspace = true, features = ["derive"] }
-serde_json.workspace = true
-tendermint.workspace = true
-ed25519-dalek = { workspace = true, features = ["pem", "pkcs8"] }
-base64.workspace = true
-bincode.workspace = true
-serde-big-array = "0.5.1"
 abci-rs.workspace = true
 # Sibling of this repo. Same pin as node_app (checkout-eld-tendermint-rs).
-eld-tendermint-proto = { path = "../../eld-tendermint-rs/crates/proto", version = "0.0.1" }
 eld-app-common = { path = "../../eld-tendermint-rs/crates/app-common", version = "0.0.1" }
-static_assertions = "1.1.0"
-byteorder = "1.5.0"
-hex = { workspace = true, features = ["serde"] }
-tracing = { workspace = true, features = ["std", "attributes"] }
-rand.workspace = true
-sha2.workspace = true
-blake3.workspace = true
-serde_with = { version = "3.12.0", features = ["hex"] }
-thiserror = "2"
-
-[dev-dependencies]
-tempfile.workspace = true
+tendermint.workspace = true
 
 [lints]
 workspace = true

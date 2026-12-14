@@ -27,7 +27,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
-- Layer 0–6 of `eld-common` live in sibling `eld-app-common` (through `tx`, capacity stack, `cado`, namespace slug helpers, plus earlier layers); this crate re-exports them. `eld_common::create_event_attribute` converts into `abci-rs` for the socket ABCI app. `NamespaceRecord` and upload-auth helpers stay under `namespace`. Needs a tm-rs pin that includes that crate.
+- Almost all of `eld-common` lives in sibling `eld-app-common` and is re-exported. This crate keeps `to_timespec` (`tendermint::Time`) and `create_event_attribute` (`abci-rs` adapter). The `eld-common` README is a short facade note; module docs live on `eld-app-common`. Needs a tm-rs pin that includes that crate.
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
 - `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. `eld-common` path-deps the sibling proto crate (faucet/analytics images need the `eld_tm` build context).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.

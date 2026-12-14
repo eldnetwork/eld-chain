@@ -1,8 +1,9 @@
 #![doc = include_str!("../README.md")]
 #![warn(missing_docs, unreachable_pub)]
 
-// `missing_docs` is enforced on Address, Tx, Wallet, the typed IDs, and EldError.
-// Other modules still have a large undocumented public surface.
+// Thin facade over `eld_app_common`. Tendermint/`abci-rs` helpers that cannot live
+// in `eld-app-common` (rustc / socket ABCI pins) stay here.
+
 /// Account balance/nonce (owned by `eld-app-common`).
 pub use eld_app_common::account;
 /// Account address (owned by `eld-app-common`).
@@ -29,43 +30,46 @@ pub use eld_app_common::constants;
 pub use eld_app_common::content_id;
 /// Shared error type (owned by `eld-app-common`).
 pub use eld_app_common::error;
-#[allow(missing_docs)]
-pub mod fee;
+/// Fee schedule helpers (owned by `eld-app-common`).
+pub use eld_app_common::fee;
 /// Log sanitizers (owned by `eld-app-common`).
 pub use eld_app_common::logging;
 /// Manifest id (owned by `eld-app-common`).
 pub use eld_app_common::manifest_id;
-#[allow(missing_docs)]
-pub mod missing_content;
-pub mod namespace;
+/// Missing-content sync records (owned by `eld-app-common`).
+pub use eld_app_common::missing_content;
+/// Namespace registry types and slug helpers (owned by `eld-app-common`).
+pub use eld_app_common::namespace;
 /// Tendermint peer / node id (owned by `eld-app-common`).
 pub use eld_app_common::node_id;
 /// Account nonce (owned by `eld-app-common`).
 pub use eld_app_common::nonce;
-#[allow(missing_docs)]
-pub mod pinboard;
-#[allow(missing_docs)]
-pub mod protocol_constants;
+/// Pinboard path helpers (owned by `eld-app-common`).
+pub use eld_app_common::pinboard;
+/// Genesis protocol constants (owned by `eld-app-common`).
+pub use eld_app_common::protocol_constants;
 /// Ed25519 verifying key for capacity-validator registry (owned by `eld-app-common`).
 pub use eld_app_common::public_key;
 /// Staking account (owned by `eld-app-common`).
 pub use eld_app_common::staking_account;
-#[allow(missing_docs)]
-pub mod storage;
+/// Account storage trait (owned by `eld-app-common`).
+pub use eld_app_common::storage;
 /// Transaction wire types (owned by `eld-app-common`).
 pub use eld_app_common::tx;
 /// JSON helpers (owned by `eld-app-common`).
 pub use eld_app_common::utils;
-pub mod validation;
+/// Transaction and payload validation (owned by `eld-app-common`).
+pub use eld_app_common::validation;
 /// Validator / epoch registry types (owned by `eld-app-common`).
 pub use eld_app_common::validator;
-pub mod wallet;
+/// Local signing wallet (owned by `eld-app-common`).
+pub use eld_app_common::wallet;
 
 pub use eld_app_common::{
     Address, CapacityMerkleRoot, CapacitySeed, ChallengeId, ContentId, ManifestId, NodeId,
-    PublicKey,
+    PublicKey, Wallet,
 };
-use tendermint::Time; // Re-export Address
+use tendermint::Time;
 
 /// Seconds since UNIX epoch
 pub type Timespec = u64;

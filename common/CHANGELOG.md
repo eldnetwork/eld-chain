@@ -6,6 +6,7 @@ All notable changes to `eld-common` are documented here.
 
 ### Changed
 
+- README describes this crate as a re-export facade over `eld-app-common`; module/encoding docs moved there.
 - Removed the unused SCALE `Encode` / `Decode` impl on `Coin` and the `parity-scale-codec` 1.3 dependency. JSON and bincode still go through serde.
 - Documented `Address`, `Tx`, `Wallet`, and `EldError`, and enabled `missing_docs` for those types and the typed IDs.
 
