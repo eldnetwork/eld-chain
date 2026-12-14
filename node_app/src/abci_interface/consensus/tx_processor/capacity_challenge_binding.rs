@@ -213,6 +213,7 @@ mod tests {
     use eld_common::address::Address;
     use eld_common::public_key::PublicKey;
     use eld_common::validator::{ActiveCapacityValidator, CapacityValidatorInfo};
+    use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 
     fn addr(hex: &str) -> Address {
         Address::parse_hex_str(hex).expect("test address")
@@ -226,7 +227,6 @@ mod tests {
     const PROVIDER: &str = "0x2222222222222222222222222222222222222222";
     const OTHER: &str = "0x3333333333333333333333333333333333333333";
     const EPOCH: i64 = 3;
-    const BLOCKS_PER_EPOCH: i64 = 20;
     const CHUNKS_PER_CHALLENGE: usize = 10;
     const FAILED_PROOFS_BEFORE_SLASH: u32 = 3;
     /// Epoch-start height. Challenges are issued at `epoch * BLOCKS_PER_EPOCH`.

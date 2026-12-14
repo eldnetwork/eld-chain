@@ -23,12 +23,12 @@ use eld_common::address::Address;
 use eld_common::cado::{CadoPath, CadoPathKey, CadoType};
 use eld_common::capacity::CapacityConfig;
 use eld_common::coin::Coin;
-use eld_common::protocol_constants::ProtocolHandle;
-const BLOCKS_PER_EPOCH: i64 = 20;
 use eld_common::fee::calculate_dynamic_fee;
 use eld_common::nonce::Nonce;
+use eld_common::protocol_constants::ProtocolHandle;
 use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 use eld_common::validation::safe_deserialize_account_data;
+use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 use std::sync::{Arc, Mutex, RwLock};
 use tempfile::TempDir;
 

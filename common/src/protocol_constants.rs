@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, OnceLock};
 
+use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 use serde::{Deserialize, Serialize};
 
 use crate::coin::Coin;
@@ -77,7 +78,7 @@ impl ProtocolConstants {
             params_version: PARAMS_VERSION,
             min_stake_amount: Coin::new(5).expect("local dev min stake"),
             validators_per_epoch: 4,
-            blocks_per_epoch: 20,
+            blocks_per_epoch: BLOCKS_PER_EPOCH,
             block_buffer: 120,
             active_storage_validators_per_epoch: 1,
             challenges_per_epoch: 5,
@@ -267,7 +268,7 @@ mod tests {
         .expect("serialize");
         let parsed = ProtocolConstants::from_app_state_bytes(&bytes).expect("parse");
         assert_eq!(parsed, original);
-        assert_eq!(parsed.blocks_per_epoch, 20);
+        assert_eq!(parsed.blocks_per_epoch, BLOCKS_PER_EPOCH);
         assert_eq!(parsed.block_buffer, 120);
         let fees = parsed.fee_config();
         assert_eq!(fees.base_fee, 1000);

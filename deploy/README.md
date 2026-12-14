@@ -90,7 +90,10 @@ To include the faucet in the compose service:
 For a local (non-GHCR) image, build from the repo root first:
 
 ```sh
-docker build -f deploy/docker/Dockerfile.faucet -t "eld-faucet:${FAUCET_VERSION_TAG}" .
+DOCKER_BUILDKIT=1 docker build \
+  --build-context "eld_tm=$(cd ../eld-tendermint-rs && pwd)" \
+  -f deploy/docker/Dockerfile.faucet \
+  -t "eld-faucet:${FAUCET_VERSION_TAG}" .
 ```
 
 To start a cluster with existing data i.e. keeping chain and Tendermint volumes (restart containers only):

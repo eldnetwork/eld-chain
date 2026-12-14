@@ -37,6 +37,8 @@ base64.workspace = true
 bincode.workspace = true
 serde-big-array = "0.5.1"
 abci-rs.workspace = true
+# Sibling of this repo. Same pin as node_app (checkout-eld-tendermint-rs).
+eld-tendermint-proto = { path = "../../eld-tendermint-rs/crates/proto", version = "0.0.1" }
 static_assertions = "1.1.0"
 byteorder = "1.5.0"
 hex = { workspace = true, features = ["serde"] }

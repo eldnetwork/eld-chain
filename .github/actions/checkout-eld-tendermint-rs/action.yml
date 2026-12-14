@@ -1,7 +1,7 @@
 name: Checkout eld-tendermint-rs
 description: >
-  Place eld-tendermint-rs beside this checkout. node_app depends on
-  eld-tendermint-proto at ../../eld-tendermint-rs/crates/proto.
+  Place eld-tendermint-rs beside this checkout. eld-common and node_app
+  depend on eld-tendermint-proto at ../../eld-tendermint-rs/crates/proto.
 
 outputs:
   path:

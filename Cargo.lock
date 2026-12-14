@@ -1199,6 +1199,7 @@ dependencies = [
  "blake3",
  "byteorder",
  "ed25519-dalek",
+ "eld-tendermint-proto",
  "hex",
  "num-traits",
  "rand 0.9.5",
