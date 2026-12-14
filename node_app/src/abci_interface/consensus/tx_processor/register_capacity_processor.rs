@@ -1,4 +1,3 @@
-use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::errors::{
     response_deliver_tx_error_invalid_public_key_format,
@@ -9,6 +8,7 @@ use abci::types::{Event, ResponseDeliverTx};
 use eld_app_common::{
     cado::{CadoPath, CadoPathKey, CadoType},
     coin::Coin,
+    create_event_attribute,
     public_key::PublicKey,
     tx::{RegisterCapacityTx, TxPublicKey},
     validator::CapacityValidatorInfo,

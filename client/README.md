@@ -2,7 +2,7 @@
 
 Types and helpers for talking to an [Eld](https://github.com/eldnetwork/eld-chain) node over its two HTTP surfaces: Tendermint RPC (ABCI) and the node app REST API.
 
-On-chain domain types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Tendermint RPC / ABCI helpers live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported as `api::abci`. This crate adds REST DTOs, config loading, wallet file I/O, and a high-level `ChainClient`. Experimental; not on crates.io yet (`publish = false`).
+On-chain domain types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). Wire HTTP and `ClientConfig` live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) and are re-exported as `api::abci` / `api::rest` / `config` / `endpoint`. This crate adds wallet file I/O and a high-level `ChainClient`. Experimental; not on crates.io yet (`publish = false`).
 
 ## Modules
 

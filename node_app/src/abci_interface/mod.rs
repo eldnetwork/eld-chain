@@ -31,19 +31,6 @@ use info::InfoConnection;
 use mempool::MempoolConnection;
 use snapshot::{SnapshotConnection, SnapshotConnectionNewContext, SnapshotManager};
 
-/// Builds an indexed ABCI (`abci-rs`) event attribute from UTF-8 key and value strings.
-///
-/// Wire construction lives in [`eld_app_common::tx::create_event_attribute`]; this converts
-/// into the ABCI socket type used by `eld-node`.
-pub fn create_event_attribute(key: String, value: String) -> abci::types::EventAttribute {
-    let attr = eld_app_common::tx::create_event_attribute(key, value);
-    abci::types::EventAttribute {
-        key: attr.key,
-        value: attr.value,
-        index: attr.index,
-    }
-}
-
 /// Inputs for [`init_abci_server`].
 pub struct AbciServerInitContext<S, C>
 where

@@ -133,7 +133,7 @@ pub async fn fetch_from_tendermint_status(
             details: format!("Invalid Tendermint validator address '{address_raw}': {e}"),
         })?;
     let node_id =
-        NodeId::from_slice(status.node_info.id.as_bytes()).map_err(|e| EldError::NetworkError {
+        NodeId::from_tendermint(&status.node_info.id).map_err(|e| EldError::NetworkError {
             operation: "fetch_node_identity".to_string(),
             details: format!("Invalid Tendermint node id: {e}"),
         })?;

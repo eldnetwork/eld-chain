@@ -1,4 +1,3 @@
-use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::errors::{
     response_deliver_tx_error_insufficient_funds, response_deliver_tx_error_sender_doesnt_exist,
@@ -12,6 +11,7 @@ use eld_app_common::{
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
+    create_event_attribute,
     namespace::{slug_to_namespace_cadopath, NamespaceRecord},
     tx::AddNamespaceTx,
 };

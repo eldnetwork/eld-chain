@@ -1,4 +1,3 @@
-use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::app_state::StakingAccountWithCadoHash;
 use crate::errors::{
@@ -15,6 +14,7 @@ use eld_app_common::{
     cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType},
     coin::Coin,
     constants::tx_type,
+    create_event_attribute,
     staking_account::StakingAccount,
     tx::StakeTx,
     validator::ValidatorInfo,

@@ -89,17 +89,17 @@ impl ChainClient {
         &self,
         address: String,
     ) -> Result<Option<Account>, EldError> {
-        crate::api::abci::query::get_account_by_address(&self.config.get_node_url()?, address).await
+        crate::api::abci::query::get_account_by_address(&self.config, address).await
     }
 
     /// Broadcast pre-encoded transaction bytes (hex) via Tendermint RPC.
     pub async fn send_tx_rpc(&self, hex_encoded: &str) -> Result<Value, EldError> {
-        crate::api::abci::tx_broadcast::send_tx_rpc(&self.config.get_node_url()?, hex_encoded).await
+        crate::api::abci::tx_broadcast::send_tx_rpc(&self.config, hex_encoded).await
     }
 
     /// Fetch a committed block by height.
     pub async fn get_block(&self, height: u64) -> Result<Response, EldError> {
-        crate::api::abci::query::get_block(&self.config.get_node_url()?, height).await
+        crate::api::abci::query::get_block(&self.config, height).await
     }
 
     /// Latest ABCI / Tendermint node info (sync status, block height).
@@ -125,8 +125,7 @@ impl ChainClient {
         &self,
         address: String,
     ) -> Result<Option<Nonce>, EldError> {
-        crate::api::abci::query::get_next_nonce_for_account(&self.config.get_node_url()?, address)
-            .await
+        crate::api::abci::query::get_next_nonce_for_account(&self.config, address).await
     }
 
     /// Whether `provider_address` appears in on-chain `capacity_validators`.
@@ -134,11 +133,8 @@ impl ChainClient {
         &self,
         provider_address: &str,
     ) -> Result<bool, EldError> {
-        crate::api::abci::query::is_capacity_provider_registered(
-            &self.config.get_node_url()?,
-            provider_address,
-        )
-        .await
+        crate::api::abci::query::is_capacity_provider_registered(&self.config, provider_address)
+            .await
     }
 
     /// Next nonce derived from the CADO account path (legacy layout).
@@ -146,11 +142,7 @@ impl ChainClient {
         &self,
         address: String,
     ) -> Result<Option<Nonce>, EldError> {
-        crate::api::abci::query::get_next_nonce_for_account_cado(
-            &self.config.get_node_url()?,
-            address,
-        )
-        .await
+        crate::api::abci::query::get_next_nonce_for_account_cado(&self.config, address).await
     }
 
     /// Generate a new wallet and persist it to the bound wallet store.
@@ -447,6 +439,6 @@ impl ChainClient {
 
     /// Load an account stored at a CADO path (legacy account layout).
     pub async fn get_account_from_cado(&self, path: String) -> Result<Account, EldError> {
-        crate::api::abci::query::get_account_from_cado(&self.config.get_node_url()?, path).await
+        crate::api::abci::query::get_account_from_cado(&self.config, path).await
     }
 }

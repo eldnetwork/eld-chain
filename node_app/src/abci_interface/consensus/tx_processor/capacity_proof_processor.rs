@@ -4,7 +4,6 @@
 //! epoch record, then the provider reward is written into the current app state.
 
 use super::capacity_challenge_binding::{bind_verified_proof, proof_epoch_in_window};
-use crate::abci_interface::create_event_attribute;
 use crate::abci_interface::ConsensusConnection;
 use crate::capacity::challenge_validator::validate_challenge_proof;
 use crate::errors::response_deliver_tx_error_validation_failed;
@@ -12,6 +11,7 @@ use crate::storage::traits::ConsensusConnectionStorage;
 use abci::types::{Event, ResponseDeliverTx};
 use eld_app_common::coin::Coin;
 use eld_app_common::constants::tx_type;
+use eld_app_common::create_event_attribute;
 use eld_app_common::tx::CapacityProofTx;
 use tracing::{info, warn};
 
