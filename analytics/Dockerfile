@@ -21,7 +21,7 @@ COPY vendor/tendermint-proto ./vendor/tendermint-proto
 COPY vendor/abci-rs ./vendor/abci-rs
 COPY --from=eld_tm . /eld-tendermint-rs
 # Cargo loads every workspace member. Drop members that were not copied.
-RUN sed -i 's/, "cli"//g; s/, "node_app"//g; s/, "client"//g; s/, "faucet"//g' Cargo.toml \
+RUN sed -i 's/, "cli"//g; s/, "node_app"//g; s/, "faucet"//g' Cargo.toml \
     && cargo metadata --format-version 1 >/dev/null \
     && cargo build --release --locked -p eld-analytics
 
