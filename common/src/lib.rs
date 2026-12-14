@@ -17,21 +17,24 @@ pub mod capacity_proof;
 pub mod capacity_seed;
 pub mod challenge_id;
 pub mod coin;
-#[allow(missing_docs)]
-pub mod constants;
+/// Compile-time constants (owned by `eld-app-common`).
+pub use eld_app_common::constants;
 pub mod content_id;
-pub mod error;
+/// Shared error type (owned by `eld-app-common`).
+pub use eld_app_common::error;
 #[allow(missing_docs)]
 pub mod fee;
-mod hex_encoding;
-#[allow(missing_docs)]
-pub mod logging;
+/// Hex helpers for typed IDs still defined in this crate.
+pub(crate) use eld_app_common::hex_encoding;
+/// Log sanitizers (owned by `eld-app-common`).
+pub use eld_app_common::logging;
 pub mod manifest_id;
 #[allow(missing_docs)]
 pub mod missing_content;
 pub mod namespace;
 pub mod node_id;
-pub mod nonce;
+/// Account nonce (owned by `eld-app-common`).
+pub use eld_app_common::nonce;
 #[allow(missing_docs)]
 pub mod pinboard;
 #[allow(missing_docs)]
@@ -42,8 +45,8 @@ pub mod staking_account;
 #[allow(missing_docs)]
 pub mod storage;
 pub mod tx;
-#[allow(missing_docs)]
-pub mod utils;
+/// JSON helpers (owned by `eld-app-common`).
+pub use eld_app_common::utils;
 pub mod validation;
 #[allow(missing_docs)]
 pub mod validator;
