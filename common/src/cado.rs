@@ -479,6 +479,30 @@ impl DeserializableBin for CadoBody {
     }
 }
 
+impl DeserializableBin for crate::account::Account {
+    fn deserialize_bin(data: &[u8]) -> Result<Self, EldError> {
+        crate::account::Account::deserialize_bin(data)
+    }
+}
+
+impl DeserializableBin for crate::staking_account::StakingAccount {
+    fn deserialize_bin(data: &[u8]) -> Result<Self, EldError> {
+        crate::staking_account::StakingAccount::deserialize_bin(data)
+    }
+}
+
+impl DeserializableBin for crate::validator::StorageStakingAccount {
+    fn deserialize_bin(data: &[u8]) -> Result<Self, EldError> {
+        crate::validator::StorageStakingAccount::deserialize_bin(data)
+    }
+}
+
+impl DeserializableBin for crate::validator::EpochRecord {
+    fn deserialize_bin(data: &[u8]) -> Result<Self, EldError> {
+        crate::validator::EpochRecord::deserialize_bin(data)
+    }
+}
+
 /// Builds a 32-byte hex path name for [`CadoType::EpochRecord`] keys.
 ///
 /// `CadoPath` requires 3-part non-account names to be `0x` + 64 hex digits; human-readable

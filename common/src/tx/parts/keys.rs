@@ -1,4 +1,5 @@
 use crate::error::EldError;
+use crate::public_key::PublicKey;
 use ed25519_dalek::{Signature, VerifyingKey};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -132,6 +133,23 @@ impl TryFrom<&str> for TxPublicKey {
     }
 }
 
+impl TryFrom<TxPublicKey> for PublicKey {
+    type Error = EldError;
+
+    fn try_from(value: TxPublicKey) -> Result<Self, Self::Error> {
+        PublicKey::try_from(&value)
+    }
+}
+
+impl TryFrom<&TxPublicKey> for PublicKey {
+    type Error = EldError;
+
+    fn try_from(value: &TxPublicKey) -> Result<Self, Self::Error> {
+        let verifying_key = value.to_verifying_key()?;
+        Ok(PublicKey::from(verifying_key))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct TxSig(String);
 
@@ -243,5 +261,19 @@ impl TryFrom<&str> for TxSig {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         Self::try_from(value.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::SigningKey;
+
+    #[test]
+    fn from_tx_public_key_matches_wallet_bytes() {
+        let sk = SigningKey::from_bytes(&[9u8; 32]);
+        let tx_pk = TxPublicKey::from(sk.verifying_key());
+        let registry_pk = PublicKey::try_from(&tx_pk).expect("convert");
+        assert_eq!(registry_pk.as_bytes(), &sk.verifying_key().to_bytes());
     }
 }

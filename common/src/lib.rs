@@ -3,9 +3,10 @@
 
 // `missing_docs` is enforced on Address, Tx, Wallet, the typed IDs, and EldError.
 // Other modules still have a large undocumented public surface.
-#[allow(missing_docs)]
-pub mod account;
-pub mod address;
+/// Account balance/nonce (owned by `eld-app-common`).
+pub use eld_app_common::account;
+/// Account address (owned by `eld-app-common`).
+pub use eld_app_common::address;
 #[allow(missing_docs)]
 pub mod cado;
 #[allow(missing_docs)]
@@ -29,8 +30,6 @@ pub use eld_app_common::content_id;
 pub use eld_app_common::error;
 #[allow(missing_docs)]
 pub mod fee;
-/// Hex helpers for typed IDs still defined in this crate.
-pub(crate) use eld_app_common::hex_encoding;
 /// Log sanitizers (owned by `eld-app-common`).
 pub use eld_app_common::logging;
 /// Manifest id (owned by `eld-app-common`).
@@ -46,24 +45,24 @@ pub use eld_app_common::nonce;
 pub mod pinboard;
 #[allow(missing_docs)]
 pub mod protocol_constants;
-pub mod public_key;
-#[allow(missing_docs)]
-pub mod staking_account;
+/// Ed25519 verifying key for capacity-validator registry (owned by `eld-app-common`).
+pub use eld_app_common::public_key;
+/// Staking account (owned by `eld-app-common`).
+pub use eld_app_common::staking_account;
 #[allow(missing_docs)]
 pub mod storage;
 pub mod tx;
 /// JSON helpers (owned by `eld-app-common`).
 pub use eld_app_common::utils;
 pub mod validation;
-#[allow(missing_docs)]
-pub mod validator;
+/// Validator / epoch registry types (owned by `eld-app-common`).
+pub use eld_app_common::validator;
 pub mod wallet;
 
-pub use address::Address;
 pub use eld_app_common::{
-    CapacityMerkleRoot, CapacitySeed, ChallengeId, ContentId, ManifestId, NodeId,
+    Address, CapacityMerkleRoot, CapacitySeed, ChallengeId, ContentId, ManifestId, NodeId,
+    PublicKey,
 };
-pub use public_key::PublicKey;
 use tendermint::Time; // Re-export Address
 
 /// Seconds since UNIX epoch
