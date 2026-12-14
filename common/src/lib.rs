@@ -7,8 +7,8 @@
 pub use eld_app_common::account;
 /// Account address (owned by `eld-app-common`).
 pub use eld_app_common::address;
-#[allow(missing_docs)]
-pub mod cado;
+/// CADO paths and envelopes (owned by `eld-app-common`).
+pub use eld_app_common::cado;
 /// Capacity proof helpers (owned by `eld-app-common`).
 pub use eld_app_common::capacity;
 /// Capacity challenge helpers (owned by `eld-app-common`).
