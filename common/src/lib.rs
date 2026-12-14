@@ -11,15 +11,20 @@ pub mod cado;
 #[allow(missing_docs)]
 pub mod capacity;
 pub mod capacity_challenge;
-pub mod capacity_merkle_root;
+/// Capacity merkle root (owned by `eld-app-common`).
+pub use eld_app_common::capacity_merkle_root;
 #[allow(missing_docs)]
 pub mod capacity_proof;
-pub mod capacity_seed;
-pub mod challenge_id;
-pub mod coin;
+/// Capacity seed (owned by `eld-app-common`).
+pub use eld_app_common::capacity_seed;
+/// Challenge id (owned by `eld-app-common`).
+pub use eld_app_common::challenge_id;
+/// Coin amount (owned by `eld-app-common`).
+pub use eld_app_common::coin;
 /// Compile-time constants (owned by `eld-app-common`).
 pub use eld_app_common::constants;
-pub mod content_id;
+/// Content id (owned by `eld-app-common`).
+pub use eld_app_common::content_id;
 /// Shared error type (owned by `eld-app-common`).
 pub use eld_app_common::error;
 #[allow(missing_docs)]
@@ -28,11 +33,13 @@ pub mod fee;
 pub(crate) use eld_app_common::hex_encoding;
 /// Log sanitizers (owned by `eld-app-common`).
 pub use eld_app_common::logging;
-pub mod manifest_id;
+/// Manifest id (owned by `eld-app-common`).
+pub use eld_app_common::manifest_id;
 #[allow(missing_docs)]
 pub mod missing_content;
 pub mod namespace;
-pub mod node_id;
+/// Tendermint peer / node id (owned by `eld-app-common`).
+pub use eld_app_common::node_id;
 /// Account nonce (owned by `eld-app-common`).
 pub use eld_app_common::nonce;
 #[allow(missing_docs)]
@@ -53,12 +60,9 @@ pub mod validator;
 pub mod wallet;
 
 pub use address::Address;
-pub use capacity_merkle_root::CapacityMerkleRoot;
-pub use capacity_seed::CapacitySeed;
-pub use challenge_id::ChallengeId;
-pub use content_id::ContentId;
-pub use manifest_id::ManifestId;
-pub use node_id::NodeId;
+pub use eld_app_common::{
+    CapacityMerkleRoot, CapacitySeed, ChallengeId, ContentId, ManifestId, NodeId,
+};
 pub use public_key::PublicKey;
 use tendermint::Time; // Re-export Address
 
