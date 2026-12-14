@@ -39,8 +39,8 @@ targets = ["x86_64-unknown-linux-gnu"]
 rustdoc-args = ["--generate-link-to-definition"]
 
 [dependencies]
+eld-app-client = { workspace = true }
 eld-app-common = { workspace = true }
-abci-rs.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 tendermint.workspace = true

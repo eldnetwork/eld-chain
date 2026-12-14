@@ -7,7 +7,7 @@ use eld_app_common::error::EldError;
 use eld_app_common::staking_account::StakingAccount;
 
 pub(crate) async fn get_abci_info(client: &ChainClient) -> Result<AbciInfoWrapper, EldError> {
-    crate::api::abci::query::get_abci_info(&client.config).await
+    crate::api::abci::query::get_abci_info(&client.config.get_node_url()?).await
 }
 
 pub(crate) async fn get_account(
@@ -21,7 +21,7 @@ pub(crate) async fn get_staking_account(
     client: &ChainClient,
     address: String,
 ) -> Result<Option<StakingAccount>, EldError> {
-    crate::api::abci::query::get_staking_account(&client.config, &address).await
+    crate::api::abci::query::get_staking_account(&client.config.get_node_url()?, &address).await
 }
 
 pub(crate) async fn get_provider_id_for_capacity(
