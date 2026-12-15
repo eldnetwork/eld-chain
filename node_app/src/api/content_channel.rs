@@ -10,7 +10,6 @@ use std::time::Duration;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
 use eld_app_common::{Address, NodeId};
-use eld_tendermint_proto::content::CapacityChallenge;
 use serde_json::Value;
 use tracing::{info, warn};
 
@@ -22,7 +21,6 @@ use super::error::ApiError;
 
 const CONTENT_RPC_TIMEOUT: Duration = Duration::from_secs(5);
 const CONTENT_REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
-const CONTENT_CHALLENGE_TIMEOUT: Duration = Duration::from_secs(15);
 /// One push waits this long for a receipt. Slightly past the node's 30s wait so the timeout reply can be read.
 const PUSH_ACK_TIMEOUT: Duration = Duration::from_secs(35);
 const MAX_PEERS: usize = 3;
@@ -185,28 +183,6 @@ pub(crate) async fn request_content_from_peers(
     Ok(None)
 }
 
-/// Fetch each content key this commit did not already have. Runs off the consensus task.
-pub(crate) async fn sync_content_keys(content_ids: Vec<String>) {
-    for content_id in content_ids {
-        match request_content_from_peers(&content_id).await {
-            Ok(Some(_)) => {}
-            Ok(None) => {
-                warn!(
-                    content_id,
-                    "pinboard content was not found on connected peers"
-                );
-            }
-            Err(err) => {
-                warn!(
-                    content_id,
-                    error = ?err,
-                    "pinboard content sync failed"
-                );
-            }
-        }
-    }
-}
-
 /// Peer id for a provider wallet address.
 pub(crate) fn peer_id_for_provider(peers: &[String], provider: &[u8]) -> Option<String> {
     let bytes: [u8; 20] = provider.try_into().ok()?;
@@ -218,91 +194,13 @@ pub(crate) fn peer_id_for_provider(peers: &[String], provider: &[u8]) -> Option<
 }
 
 /// Connected peer whose id is this provider's registered Tendermint node id.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn peer_id_for_node(peers: &[String], node_id: &NodeId) -> Option<String> {
     let id = node_id.to_hex();
     peers
         .iter()
         .find(|peer_id| peer_id.eq_ignore_ascii_case(&id))
         .cloned()
-}
-
-/// Queue each challenge to the peer registered for that provider and wait for its proof.
-/// Call this off the consensus task. A provider with no connected peer is skipped.
-pub(crate) async fn send_challenges(challenges: &[CapacityChallenge]) {
-    if challenges.is_empty() {
-        return;
-    }
-    let url = tendermint_rpc_url();
-    let Ok(peers) = connected_peers(&url).await else {
-        warn!("capacity challenges were not sent; the node RPC is unreachable");
-        return;
-    };
-    for challenge in challenges {
-        let Ok(node_id) = NodeId::from_slice(&challenge.node_id) else {
-            warn!(
-                challenge_id = %challenge.challenge_id,
-                "capacity challenge was not sent; its node id is not 20 bytes"
-            );
-            continue;
-        };
-        let Some(peer_id) = peer_id_for_node(&peers, &node_id) else {
-            warn!(
-                challenge_id = %challenge.challenge_id,
-                node_id = %node_id,
-                "capacity challenge was not sent; that provider is not a connected peer"
-            );
-            continue;
-        };
-        info!(
-            challenge_id = %challenge.challenge_id,
-            peer_id = %peer_id,
-            "capacity challenge sent"
-        );
-        if send_challenge(&url, &peer_id, challenge).await.is_err() {
-            warn!(
-                challenge_id = %challenge.challenge_id,
-                peer_id = %peer_id,
-                "capacity challenge received no proof"
-            );
-        }
-    }
-}
-
-async fn send_challenge(
-    url: &str,
-    peer_id: &str,
-    challenge: &CapacityChallenge,
-) -> Result<(), ApiError> {
-    let result = rpc_timeout(
-        url,
-        "content_challenge",
-        serde_json::json!({
-            "peer_id": peer_id,
-            "challenge_id": challenge.challenge_id,
-            "challenger": BASE64_STANDARD.encode(&challenge.challenger),
-            "provider": BASE64_STANDARD.encode(&challenge.provider),
-            "chunk_indices": challenge.chunk_indices,
-            "block_height": challenge.block_height,
-            "merkle_root": BASE64_STANDARD.encode(&challenge.merkle_root),
-            "seed": BASE64_STANDARD.encode(&challenge.seed),
-            "expiration_block": challenge.expiration_block,
-            "timestamp": challenge.timestamp,
-            "node_id": BASE64_STANDARD.encode(&challenge.node_id),
-        }),
-        CONTENT_CHALLENGE_TIMEOUT,
-    )
-    .await?;
-    let returned = result
-        .get("challenge_id")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    if returned != challenge.challenge_id {
-        return Err(ApiError::InternalServerError {
-            message: "content_challenge_reply".to_string(),
-            details: Some("proof was for a different challenge".to_string()),
-        });
-    }
-    Ok(())
 }
 
 async fn push_one(

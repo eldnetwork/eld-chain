@@ -4,6 +4,7 @@ pub use eld_abci_app::app_state::*;
 
 // Submodules used as `crate::app_state::app_state_snapshot::…` etc.
 pub mod app_state_snapshot {
+    #[allow(unused_imports)] // path-compat re-export shell
     pub use eld_abci_app::app_state::app_state_snapshot::*;
 }
 pub mod committed_cado_cache {
@@ -11,6 +12,7 @@ pub mod committed_cado_cache {
     pub use eld_abci_app::app_state::committed_cado_cache::*;
 }
 pub mod frontier_snapshot {
+    #[allow(unused_imports)] // path-compat re-export shell
     pub use eld_abci_app::app_state::frontier_snapshot::*;
 }
 pub mod latest_paths {

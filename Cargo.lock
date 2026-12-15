@@ -1011,8 +1011,10 @@ version = "0.0.1"
 dependencies = [
  "abci-rs",
  "async-trait",
+ "base64 0.22.1",
  "bincode",
  "blake3",
+ "ed25519-dalek",
  "eld-app-client",
  "eld-app-common",
  "eld-tendermint-proto",
@@ -1026,6 +1028,7 @@ dependencies = [
  "prost 0.13.5",
  "rand 0.9.5",
  "reference-trie",
+ "reqwest 0.12.28",
  "rocksdb",
  "serde",
  "serde_json",

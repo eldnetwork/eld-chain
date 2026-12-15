@@ -1,9 +1,7 @@
-use super::connection::ConsensusConnectionNewContext;
-use super::rewards::ValidatorRewardManager;
+use super::{ConsensusConnection, ConsensusConnectionNewContext, ValidatorRewardManager};
 use crate::abci_interface::chain_tip::ChainTip;
 use crate::abci_interface::mempool::MempoolConnection;
 use crate::abci_interface::snapshot::SnapshotManager;
-use crate::abci_interface::ConsensusConnection;
 use crate::app_state::{AppState, FrontierSnapshotStore, LivePinSet};
 use crate::capacity::capacity_manager::CapacityManager;
 use crate::config::ConsensusConfig;
