@@ -1010,6 +1010,7 @@ name = "eld-abci-app"
 version = "0.0.1"
 dependencies = [
  "abci-rs",
+ "async-trait",
  "bincode",
  "blake3",
  "eld-app-client",
@@ -1019,6 +1020,7 @@ dependencies = [
  "hash256-std-hasher",
  "hex",
  "libc",
+ "lz4",
  "memory-db",
  "patricia_tree",
  "prost 0.13.5",
