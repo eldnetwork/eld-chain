@@ -3,9 +3,8 @@
 use super::api_rate_limiting::{check_rate_limit, ApiEndpointType, RateLimitState};
 use super::error::ApiError;
 use super::state::ApiState;
-use crate::app_state::AppState;
+use crate::app_state::{lookup_cado_by_path_excluding_current_cache, AppState};
 use crate::storage::rocksdb::RocksDBStorage;
-use crate::storage::traits::CADOStorage;
 use axum::{
     extract::{self, State},
     http::HeaderMap,
@@ -13,39 +12,12 @@ use axum::{
     Json, Router,
 };
 use eld_app_common::cado::{CadoBody, CadoPath};
-use eld_app_common::error::EldError;
 use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
 use tracing::{debug, error};
 
 pub(crate) fn init_cado_routes() -> Router<ApiState> {
     Router::new().route("/cado/{cado_path}", get(handle_get_cado))
-}
-
-/// Resolves a CADO from last-committed in-memory cache, then RocksDB.
-///
-/// Does not read `current_state` block staging — for mempool / committed-head reads.
-pub(crate) fn lookup_cado_by_path_excluding_current_cache(
-    committed_state: &Arc<Mutex<AppState>>,
-    storage: &impl CADOStorage,
-    path: &CadoPath,
-) -> Result<Option<CadoBody>, EldError> {
-    let committed_snapshot = committed_state
-        .lock()
-        .map_err(|_| EldError::InitializationError {
-            component: "committed state".to_string(),
-            details: "lock poisoned".to_string(),
-        })?;
-
-    if let Some(cado) = committed_snapshot
-        .envelope
-        .committed_cado_cache
-        .get(path.as_str().as_bytes())
-    {
-        return Ok(Some(cado.clone()));
-    }
-
-    storage.get_cado_by_path(path.clone())
 }
 
 pub(crate) fn lookup_cado_by_path(

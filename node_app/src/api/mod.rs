@@ -17,7 +17,6 @@ pub mod state;
 
 pub(crate) use api_rate_limiting::check_rate_limit;
 pub use api_rate_limiting::{ApiEndpointType, RateLimitState};
-pub(crate) use cado::lookup_cado_by_path_excluding_current_cache;
 #[allow(unused_imports)]
 pub use error::{ApiError, ApiErrorResponse};
 pub use state::ApiState;
