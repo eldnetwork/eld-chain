@@ -1,4 +1,7 @@
 //! ABCI-facing connection implementations (deliver, query wiring).
+//!
+//! Connection construction lives in `eld-abci-app` ([`build_abci_connections`]).
+//! This process wraps those connections in the ABCI server and listens.
 
 pub mod chain_tip;
 pub mod consensus;
@@ -7,229 +10,7 @@ pub mod info;
 pub mod mempool;
 pub mod snapshot;
 
-pub use self::consensus::{ConsensusConnection, ConsensusConnectionNewContext};
-
-use std::sync::{Arc, Mutex, RwLock};
-
-use crate::node_identity::LocalNodeIdentity;
-
-use abci::async_api::Server;
-use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
-use eld_app_common::error::{EldError, ErrorBuilder};
-use eld_app_common::protocol_constants::ProtocolHandle;
-use tokio::sync::{mpsc, oneshot};
-use tracing::{error, info};
-
-use crate::app_state::{AppState, FrontierSnapshotStore, LivePin, LivePinSet};
-use crate::capacity::capacity_manager::CapacityManager;
-use crate::config::ConsensusConfig;
-use crate::errors::handle_fatal_eld_error;
-use crate::storage::traits::ConsensusConnectionStorage;
-use chain_tip::ChainTip;
-use content::{ContentConnection, ContentContext, ContentTempStorage};
-use info::InfoConnection;
-use mempool::MempoolConnection;
-use snapshot::{SnapshotConnection, SnapshotConnectionNewContext, SnapshotManager};
-
-/// Inputs for [`init_abci_server`].
-pub struct AbciServerInitContext<S, C>
-where
-    S: ConsensusConnectionStorage,
-    C: ContentTempStorage + 'static,
-{
-    pub consensus_config: Arc<Mutex<ConsensusConfig>>,
-    pub protocol: ProtocolHandle,
-    pub storage: Arc<S>,
-    pub content_temp_storage: Arc<C>,
-    pub snapshot_manager: Arc<SnapshotManager<S>>,
-    pub init_data: bool,
-    pub ready_tx: Option<oneshot::Sender<()>>,
-    pub capacity_manager: Arc<CapacityManager>,
-    pub cli: Arc<eld_app_client::facade::ChainClient>,
-    pub local_identity: Arc<RwLock<LocalNodeIdentity>>,
-    pub committed_state: Arc<Mutex<AppState>>,
-    pub current_state: Arc<Mutex<Option<AppState>>>,
-    pub pinboard_prune_tx: mpsc::UnboundedSender<Vec<LivePin>>,
-}
-
-pub async fn init_abci_server<S, C>(
-    ctx: AbciServerInitContext<S, C>,
-) -> Result<
-    (
-        Server<
-            ConsensusConnection<S>,
-            MempoolConnection<S>,
-            InfoConnection<S>,
-            SnapshotConnection<S>,
-            ContentConnection<C>,
-        >,
-        Arc<ChainTip>,
-    ),
-    EldError,
->
-where
-    S: ConsensusConnectionStorage,
-    C: ContentTempStorage + 'static,
-{
-    let AbciServerInitContext {
-        consensus_config,
-        protocol,
-        storage,
-        content_temp_storage,
-        snapshot_manager,
-        init_data,
-        ready_tx,
-        capacity_manager,
-        cli,
-        local_identity,
-        committed_state: committed_state_mutex,
-        current_state,
-        pinboard_prune_tx,
-    } = ctx;
-
-    let has_persisted_state = match AppState::has_persisted_app_state_tip(storage.as_ref()) {
-        Ok(value) => value,
-        Err(e) => handle_fatal_eld_error(e),
-    };
-    let fresh_start = !init_data && !has_persisted_state;
-
-    if has_persisted_state && !init_data {
-        info!("Persisted AppStateTip found in RocksDB; restoring committed state on startup");
-    }
-
-    let mut committed_state = match committed_state_mutex.lock() {
-        Ok(state) => state,
-        Err(e) => handle_fatal_eld_error(e.into()),
-    };
-    committed_state.envelope.init_empty_trie();
-
-    if fresh_start {
-        let chain_id = match consensus_config.lock() {
-            Ok(config) => config.chain_id.clone(),
-            Err(e) => handle_fatal_eld_error(e.into()),
-        };
-
-        committed_state.chain_id = chain_id;
-
-        let accounts = match consensus_config.lock() {
-            Ok(state) => state.accounts.clone(),
-            Err(e) => handle_fatal_eld_error(e.into()),
-        };
-
-        let mut ordered_accounts: Vec<(&String, &eld_app_common::account::Account)> =
-            accounts.iter().collect();
-        ordered_accounts.sort_by(|(left_name, left_account), (right_name, right_account)| {
-            left_account
-                .address()
-                .hex_with_prefix()
-                .cmp(&right_account.address().hex_with_prefix())
-                .then_with(|| left_name.cmp(right_name))
-        });
-
-        for (_name, account) in ordered_accounts {
-            let serialized = bincode::serialize(&account)
-                .map_err(|e| ErrorBuilder::storage_error("serialize account", &e.to_string()))?;
-
-            let address_str = account.address().hex_with_prefix();
-
-            let metadata = CADOMetadata::new(CadoType::Account, address_str.clone());
-
-            let path_name =
-                match CadoPath::new(CadoType::Account, CadoPathKey::Address(*account.address())) {
-                    Ok(cado) => cado,
-                    Err(e) => handle_fatal_eld_error(e),
-                };
-            let account_cado = CadoBody::mutable_new(serialized, metadata);
-            committed_state
-                .envelope
-                .update_cado_cache(path_name, account_cado);
-        }
-
-        // Validators list and validator accounts are now set in init_chain
-        // which is called by Tendermint with validators from the genesis file.
-        // Genesis CADOs stay in cado_cache until the first commit(); app_hash is set in end_block.
-    } else {
-        match committed_state.initialize_with_data(storage.as_ref()) {
-            Ok(_) => info!("Initialized consensus state from db"),
-            Err(e) => {
-                error!("Error initializing consensus from db: {}", e);
-                handle_fatal_eld_error(e);
-            }
-        }
-    }
-
-    let stored_pins = match storage.list_pinboard_pins() {
-        Ok(pins) => pins,
-        Err(e) => handle_fatal_eld_error(e),
-    };
-    info!(
-        pins = stored_pins.len(),
-        "Restored pinboard pins into LivePinSet"
-    );
-    let live_pins = Arc::new(Mutex::new(LivePinSet::from(stored_pins)));
-
-    let chain_id = {
-        let config = match consensus_config.lock() {
-            Ok(config) => config,
-            Err(e) => handle_fatal_eld_error(e.into()),
-        };
-        config.chain_id.clone()
-    };
-
-    let chain_tip = Arc::new(ChainTip::from_app_state(&committed_state));
-    drop(committed_state);
-
-    let frontier_snapshot_store = FrontierSnapshotStore::new();
-    let content = ContentConnection::new(ContentContext {
-        capacity: Arc::clone(&capacity_manager),
-        blobs: content_temp_storage,
-        committed_state: Arc::clone(&committed_state_mutex),
-        local_identity: Arc::clone(&local_identity),
-        cli,
-    });
-    let consensus = ConsensusConnection::new(ConsensusConnectionNewContext {
-        consensus_config: consensus_config.clone(),
-        protocol: protocol.clone(),
-        committed_state: committed_state_mutex.clone(),
-        chain_tip: chain_tip.clone(),
-        current_state,
-        storage: storage.clone(),
-        snapshot_manager: snapshot_manager.clone(),
-        ready_tx,
-        capacity_manager,
-        local_identity,
-        live_pins,
-        pinboard_prune_tx,
-        frontier_snapshot_store: frontier_snapshot_store.clone(),
-    });
-
-    let mempool = MempoolConnection::new(
-        chain_id,
-        protocol.clone(),
-        committed_state_mutex.clone(),
-        storage.clone(),
-    );
-    let info = InfoConnection::new(
-        committed_state_mutex.clone(),
-        chain_tip.clone(),
-        storage.clone(),
-        protocol,
-        frontier_snapshot_store.clone(),
-    );
-    let snapshot = SnapshotConnection::new(SnapshotConnectionNewContext {
-        manager: snapshot_manager,
-        committed_state: committed_state_mutex,
-        current_state: consensus.current_state.clone(),
-        chain_tip: chain_tip.clone(),
-        storage,
-        frontier_snapshot_store,
-    });
-
-    Ok((
-        Server::new(consensus, mempool, info, snapshot, content),
-        chain_tip,
-    ))
-}
+pub use eld_abci_app::abci_interface::{build_abci_connections, AbciConnectionsContext};
 
 #[cfg(test)]
 mod tests {
@@ -237,14 +18,16 @@ mod tests {
     use crate::abci_interface::snapshot::SnapshotManager;
     use crate::app_state::AppState;
     use crate::capacity::capacity_manager::CapacityManager;
+    use crate::config::ConsensusConfig;
     use crate::node_identity::LocalNodeIdentity;
     use crate::storage::hybrid_storage::HybridStorage;
     use crate::storage::rocksdb::RocksDBStorage;
     use eld_app_client::config::ClientConfig;
     use eld_app_common::capacity::CapacityConfig;
     use std::collections::HashMap;
-    use std::sync::RwLock;
+    use std::sync::{Arc, Mutex, RwLock};
     use tempfile::TempDir;
+    use tokio::sync::mpsc;
 
     #[tokio::test]
     async fn test_init_abci_server_invalid_storage() {
@@ -255,7 +38,7 @@ mod tests {
         let rocksdb_result = RocksDBStorage::new(&invalid_path);
         assert!(rocksdb_result.is_err());
 
-        // Test that init_abci_server fails when config file doesn't exist
+        // build_abci_connections succeeds when the database path is valid.
         let valid_path = temp_dir.path().join("valid_rocksdb");
         let rocksdb_storage = Arc::new(RocksDBStorage::new(&valid_path).unwrap());
         let storage = Arc::new(HybridStorage::new(rocksdb_storage.clone()));
@@ -312,14 +95,13 @@ mod tests {
         ));
 
         // This should succeed with a valid config
-        let result = init_abci_server(AbciServerInitContext {
+        let result = build_abci_connections(AbciConnectionsContext {
             consensus_config: consensus_config_arc,
             protocol: eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             storage: storage.clone(),
             content_temp_storage: storage.clone(),
             snapshot_manager: Arc::new(SnapshotManager::new(storage)),
             init_data: false,
-            ready_tx: None,
             capacity_manager,
             cli: content_cli,
             local_identity,
@@ -404,14 +186,13 @@ mod tests {
         ));
 
         let committed_state = Arc::new(Mutex::new(AppState::default()));
-        init_abci_server(AbciServerInitContext {
+        build_abci_connections(AbciConnectionsContext {
             consensus_config: consensus_config_arc,
             protocol: eld_app_common::protocol_constants::ProtocolHandle::installed_local_dev(),
             storage: storage.clone(),
             content_temp_storage: storage.clone(),
             snapshot_manager: Arc::new(SnapshotManager::new(storage.clone())),
             init_data: false,
-            ready_tx: None,
             capacity_manager,
             cli: content_cli,
             local_identity,
@@ -420,7 +201,7 @@ mod tests {
             pinboard_prune_tx: mpsc::unbounded_channel().0,
         })
         .await
-        .expect("init_abci_server");
+        .expect("build_abci_connections");
 
         let account_path = CadoPath::new(CadoType::Account, CadoPathKey::Address(genesis_address))
             .expect("account path");

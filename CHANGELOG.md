@@ -29,6 +29,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- `eld-node` builds the ABCI connections with `eld-abci-app`'s `build_abci_connections` and still listens on the ABCI port. Startup (persisted state, genesis account cache, shared app state) is unchanged.
 - Default `RUST_LOG` / compose filters include `eld_abci_app=info` so indexer sync/prune worker logs stay visible after that code moved out of `eld-node`.
 - `eld-node` `config` (`AppConfig`, `ConsensusConfig`, `NodeRuntimeConfig`, `StorageLimits`, `resolve_db_path`, loaders), `errors`, `node_identity`, `sys_disk`, `broadcast_log`, `api::pagination`, `storage` (minus pinboard prune/GC workers), `app_state` (minus unit tests; committed-head CADO lookup moved here from `api/cado`), `capacity`, `indexer` (`TransactionIndexer`, sync/prune threads, wire types), `abci_interface::{chain_tip, snapshot, info, mempool, content, consensus}` (Consensus connection + block methods + tx processors; unit tests stay local), and `ContentTempStorage` live in sibling `eld-abci-app` and are re-exported (same signatures). Indexer still starts via dedicated `std::thread::spawn` workers. Needs a tm-rs pin that includes Eld-patched `abci-rs` / `tendermint-proto` 0.23.7. Workspace `rocksdb` is `0.24` (`eld-node` + `eld-analytics`) to match.
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).

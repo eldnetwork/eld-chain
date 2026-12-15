@@ -9,6 +9,7 @@ pub mod tx_processor {
     pub use eld_abci_app::abci_interface::consensus::tx_processor::*;
 }
 
+#[allow(unused_imports)] // path-compat re-export shell
 pub use eld_abci_app::abci_interface::consensus::{
     ConsensusConnection, ConsensusConnectionNewContext,
 };

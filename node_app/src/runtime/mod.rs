@@ -13,11 +13,11 @@ use eld_app_client::config::{DEFAULT_CONFIG_PATH, WALLETS_PATH};
 use eld_app_client::facade::ChainClient;
 use eld_app_common::error::EldError;
 use eld_app_common::logging::SanitizedLog;
-use tokio::sync::{broadcast, oneshot};
+use tokio::sync::broadcast;
 use tracing::info;
 
 use crate::abci_interface::snapshot::SnapshotManager;
-use crate::abci_interface::{init_abci_server, AbciServerInitContext};
+use crate::abci_interface::{build_abci_connections, AbciConnectionsContext};
 use crate::app_state::{AppState, LivePin};
 use crate::config::AppConfig;
 use crate::config::ConsensusConfig;
@@ -28,6 +28,7 @@ use crate::storage::pinboard_prune::start_pinboard_prune_worker;
 use crate::storage::rocksdb::RocksDBStorage;
 use crate::storage::traits::ProtocolConstantsStorage;
 use crate::Args;
+use abci::async_api::Server;
 use eld_app_common::protocol_constants::ProtocolHandle;
 
 pub(crate) async fn run(args: Args) -> Result<(), EldError> {
@@ -143,18 +144,16 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
         .clone()
         .ip_address();
 
-    let (ready_tx, ready_rx) = oneshot::channel();
     let (pinboard_prune_tx, pinboard_prune_rx) =
         tokio::sync::mpsc::unbounded_channel::<Vec<LivePin>>();
 
-    let (consensus_server, chain_tip) = init_abci_server(AbciServerInitContext {
+    let built = build_abci_connections(AbciConnectionsContext {
         consensus_config,
         protocol,
         storage: node_storage.clone(),
         content_temp_storage: node_storage,
         snapshot_manager,
         init_data: args.init_data,
-        ready_tx: Some(ready_tx),
         capacity_manager: capacity.manager.clone(),
         cli,
         local_identity: capacity.local_identity.clone(),
@@ -166,6 +165,15 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
     .unwrap_or_else(|e| {
         handle_fatal_eld_error(e);
     });
+    let chain_tip = built.chain_tip;
+    let ready_rx = built.ready_rx;
+    let consensus_server = Server::new(
+        built.consensus,
+        built.mempool,
+        built.info,
+        built.snapshot,
+        built.content,
+    );
 
     start_pinboard_blob_gc_worker(
         rocks_db_storage.clone(),
