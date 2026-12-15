@@ -5,7 +5,9 @@ use tracing_subscriber::{fmt::time::UtcTime, prelude::*, EnvFilter};
 
 pub fn init_default_logging() -> Result<(), EldError> {
     let env_filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-        EnvFilter::new("eld_node=info,eld_app_common=info,eld_app_client=info,abci=warn")
+        EnvFilter::new(
+            "eld_node=info,eld_abci_app=info,eld_app_common=info,eld_app_client=info,abci=warn",
+        )
     });
 
     let subscriber = tracing_subscriber::registry().with(env_filter).with(
