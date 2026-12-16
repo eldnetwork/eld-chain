@@ -6,13 +6,27 @@
 # Config stays a bind mount on config/.
 # Project name is deploy-local so volumes stay off `deploy` and `deploy-tm-rs`.
 # Container names and host ports match the other cluster composes; stop those stacks first.
-# ELD_ABCI_APP=proxy dials eld-app. local runs the app inside eld-tendermint.
+# Set ELD_ABCI_APP once, on x-tm-env below. proxy starts eld-app and dials it.
+# local starts tendermint only. The app runs in that process.
+# The app files are mounted on tendermint at the same paths eld-app uses.
+# The start script reads that one value. It tears down with the proxy profile
+# so a previous eld-app is not left holding the RocksDB, then starts eld-app
+# only when the value is proxy.
 name: deploy-local
+
+# The one ABCI mode switch for this cluster.
+x-tm-env: &tm-env
+  TMHOME: /tendermint-rs/.tendermint
+  ELD_ABCI_APP: local
+  ELD_CONSENSUS_CONFIG_PATH: /app/config/consensus_config.json
+  ELD_DB_PATH: /app/data/rocksdb
+  ELD_SNAPSHOT_QUERY_TOKEN: ${ELD_SNAPSHOT_QUERY_TOKEN}
 
 x-app-log: &app-log
   RUST_LOG: eld_node=info,eld_abci_app=info,eld_app_common=info,eld_app_client=info,abci=warn
 
 x-app-eld: &app-eld
+  profiles: ["proxy"]
   image: eld-app:latest
   pull_policy: never
   restart: unless-stopped
@@ -29,6 +43,9 @@ x-app-eld: &app-eld
 x-tendermint: &tendermint-common
   image: eld-tendermint-rs:latest
   pull_policy: never
+  # eld-node reads config/config.json and wallets/wallets.json from the
+  # working directory. The image workdir is /tendermint-rs. /app matches eld-app.
+  working_dir: /app
   restart: unless-stopped
   logging:
     driver: json-file
@@ -133,14 +150,17 @@ services:
     volumes:
       - tendermint-data-1:/tendermint-rs/.tendermint
       - ./nodes/1/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-1:/app/data
+      - ./nodes/1/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
-      - TMHOME=/tendermint-rs/.tendermint
-      - PROXY_APP=tcp://eld-app-1:26658
-      - ELD_ABCI_APP=proxy
-      - ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}
+      <<: *tm-env
+      PROXY_APP: tcp://eld-app-1:26658
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-1
     depends_on:
       eld-app-1:
         condition: service_started
+        required: false
 
   tendermint-2:
     <<: *tendermint-common
@@ -152,14 +172,17 @@ services:
     volumes:
       - tendermint-data-2:/tendermint-rs/.tendermint
       - ./nodes/2/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-2:/app/data
+      - ./nodes/2/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
-      - TMHOME=/tendermint-rs/.tendermint
-      - PROXY_APP=tcp://eld-app-2:26668
-      - ELD_ABCI_APP=proxy
-      - ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}
+      <<: *tm-env
+      PROXY_APP: tcp://eld-app-2:26668
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-2
     depends_on:
       eld-app-2:
         condition: service_started
+        required: false
 
   tendermint-3:
     <<: *tendermint-common
@@ -171,14 +194,17 @@ services:
     volumes:
       - tendermint-data-3:/tendermint-rs/.tendermint
       - ./nodes/3/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-3:/app/data
+      - ./nodes/3/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
-      - TMHOME=/tendermint-rs/.tendermint
-      - PROXY_APP=tcp://eld-app-3:26678
-      - ELD_ABCI_APP=proxy
-      - ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}
+      <<: *tm-env
+      PROXY_APP: tcp://eld-app-3:26678
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-3
     depends_on:
       eld-app-3:
         condition: service_started
+        required: false
 
   tendermint-4:
     <<: *tendermint-common
@@ -190,14 +216,17 @@ services:
     volumes:
       - tendermint-data-4:/tendermint-rs/.tendermint
       - ./nodes/4/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-4:/app/data
+      - ./nodes/4/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
-      - TMHOME=/tendermint-rs/.tendermint
-      - PROXY_APP=tcp://eld-app-4:26688
-      - ELD_ABCI_APP=proxy
-      - ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}
+      <<: *tm-env
+      PROXY_APP: tcp://eld-app-4:26688
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-4
     depends_on:
       eld-app-4:
         condition: service_started
+        required: false
 
 volumes:
   eld-data-1:
