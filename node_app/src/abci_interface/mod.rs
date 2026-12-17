@@ -1,7 +1,7 @@
 //! ABCI-facing connection implementations (deliver, query wiring).
 //!
 //! Connection construction lives in `eld-abci-app` ([`build_abci_connections`]).
-//! This process wraps those connections in the ABCI server and listens.
+//! This process keeps those connections. It does not listen for ABCI.
 
 pub mod chain_tip;
 pub mod consensus;

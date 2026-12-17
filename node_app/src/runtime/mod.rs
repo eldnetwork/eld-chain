@@ -4,7 +4,6 @@ mod content_sync;
 mod shutdown;
 
 use std::{
-    net::SocketAddr,
     path::PathBuf,
     sync::{Arc, Mutex},
 };
@@ -28,7 +27,6 @@ use crate::storage::pinboard_prune::start_pinboard_prune_worker;
 use crate::storage::rocksdb::RocksDBStorage;
 use crate::storage::traits::ProtocolConstantsStorage;
 use crate::Args;
-use abci::async_api::Server;
 use eld_app_common::protocol_constants::ProtocolHandle;
 
 pub(crate) async fn run(args: Args) -> Result<(), EldError> {
@@ -136,14 +134,6 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
 
     let snapshot_manager = Arc::new(SnapshotManager::new(node_storage.clone()));
 
-    let abci_ip_address = consensus_config
-        .lock()
-        .unwrap_or_else(|e| {
-            handle_fatal_eld_error(e.into());
-        })
-        .clone()
-        .ip_address();
-
     let (pinboard_prune_tx, pinboard_prune_rx) =
         tokio::sync::mpsc::unbounded_channel::<Vec<LivePin>>();
 
@@ -167,7 +157,8 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
     });
     let chain_tip = built.chain_tip;
     let ready_rx = built.ready_rx;
-    let consensus_server = Server::new(
+    // Keep the connections for the process lifetime. Nothing accepts an ABCI socket.
+    let _connections = (
         built.consensus,
         built.mempool,
         built.info,
@@ -186,21 +177,6 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
         pinboard_prune_rx,
     );
 
-    let consensus_server = async move {
-        let consensus_server_future =
-            consensus_server.run(abci_ip_address.parse::<SocketAddr>().unwrap_or_else(|e| {
-                handle_fatal_eld_error(EldError::ValidationError {
-                    field: "ABCI IP address".to_string(),
-                    value: abci_ip_address.clone(),
-                    details: format!("Failed to parse ABCI IP address: {e}"),
-                });
-            }));
-
-        consensus_server_future
-            .await
-            .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)
-    };
-
     let (shutdown_tx, shutdown_rx) = broadcast::channel::<()>(1);
 
     let content_server_handle = shutdown::handle_server_startup(
@@ -210,23 +186,10 @@ pub(crate) async fn run(args: Args) -> Result<(), EldError> {
     )
     .await;
 
-    let consensus_server_handle = shutdown::handle_server_startup(
-        "Consensus Server".to_string(),
-        consensus_server,
-        shutdown_tx.clone(),
-    )
-    .await;
-
     let local_identity = capacity.local_identity.clone();
     crate::capacity::on_ready::after_first_commit(ready_rx, capacity.manager, local_identity).await;
 
-    shutdown::wait_and_shutdown(
-        content_server_handle,
-        consensus_server_handle,
-        shutdown_tx,
-        shutdown_rx,
-    )
-    .await;
+    shutdown::wait_and_shutdown(content_server_handle, shutdown_tx, shutdown_rx).await;
 
     info!("Eld node shutdown complete");
     Ok(())

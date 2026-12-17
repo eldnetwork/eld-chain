@@ -54,62 +54,37 @@ async fn os_shutdown_signal() {
     }
 }
 
-/// Wait until a server task ends or the process receives Ctrl-C / SIGTERM, then abort remaining tasks.
+/// Wait until the content server ends or the process receives Ctrl-C / SIGTERM, then abort it.
 pub async fn wait_and_shutdown(
     mut content_server_handle: tokio::task::JoinHandle<()>,
-    mut consensus_server_handle: tokio::task::JoinHandle<()>,
     shutdown_tx: broadcast::Sender<()>,
     mut shutdown_rx: broadcast::Receiver<()>,
 ) {
-    let mut content_completed = false;
-    let mut consensus_completed = false;
-
-    loop {
-        tokio::select! {
-            result = &mut content_server_handle, if !content_completed => {
-                content_completed = true;
-                match result {
-                    Ok(_) => {
-                        info!("Content server task completed");
-                    }
-                    Err(e) => {
-                        error!("Content server task panicked: {}", e);
-                    }
+    tokio::select! {
+        result = &mut content_server_handle => {
+            match result {
+                Ok(_) => {
+                    info!("Content server task completed");
+                }
+                Err(e) => {
+                    error!("Content server task panicked: {}", e);
                 }
             }
-            result = &mut consensus_server_handle, if !consensus_completed => {
-                consensus_completed = true;
-                match result {
-                    Ok(_) => {
-                        info!("Consensus server task completed");
-                    }
-                    Err(e) => {
-                        error!("Consensus server task panicked: {}", e);
-                    }
-                }
-            }
-            _ = shutdown_rx.recv() => {
-                info!("Shutdown signal received, initiating graceful shutdown");
-                break;
-            }
-            _ = os_shutdown_signal() => {
-                info!("OS shutdown signal received, initiating graceful shutdown");
-                let _ = shutdown_tx.send(());
-                break;
-            }
-        }
-
-        if content_completed || consensus_completed {
             let _ = shutdown_tx.send(());
-            break;
+        }
+        _ = shutdown_rx.recv() => {
+            info!("Shutdown signal received, initiating graceful shutdown");
+        }
+        _ = os_shutdown_signal() => {
+            info!("OS shutdown signal received, initiating graceful shutdown");
+            let _ = shutdown_tx.send(());
         }
     }
 
     let shutdown_timeout = tokio::time::Duration::from_secs(10);
     let shutdown_future = tokio::time::timeout(shutdown_timeout, async {
         content_server_handle.abort();
-        consensus_server_handle.abort();
-        let _ = tokio::join!(content_server_handle, consensus_server_handle);
+        let _ = content_server_handle.await;
     });
 
     match shutdown_future.await {
