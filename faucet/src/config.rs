@@ -1,7 +1,7 @@
-use eld_client::config::{ClientConfig, WALLETS_PATH};
-use eld_client::endpoint::resolve_node_base_url;
-use eld_common::error::EldError;
-use eld_common::validation::{validate_ip_or_hostname, validate_port};
+use eld_app_client::config::{ClientConfig, WALLETS_PATH};
+use eld_app_client::endpoint::resolve_node_base_url;
+use eld_app_common::error::EldError;
+use eld_app_common::validation::{validate_ip_or_hostname, validate_port};
 use serde::Deserialize;
 use std::env;
 use std::fs;
@@ -316,7 +316,7 @@ impl FaucetConfig {
         format!("{}:{}", self.bind_host, self.bind_port)
     }
 
-    /// Build a [`ClientConfig`] for [`eld_client::ChainClient`] aimed at one RPC.
+    /// Build a [`ClientConfig`] for [`eld_app_client::ChainClient`] aimed at one RPC.
     pub fn to_client_config(&self, node_host: &str, node_port: &str) -> ClientConfig {
         ClientConfig {
             node_host: node_host.to_string(),

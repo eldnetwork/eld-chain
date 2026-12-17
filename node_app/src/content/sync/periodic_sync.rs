@@ -1,7 +1,7 @@
 use crate::capacity::capacity_manager::CapacityManager;
 use crate::capacity::missing_content_tracker::MissingContentTracker;
-use eld_common::error::EldError;
-use eld_common::missing_content::MissingContentRecord;
+use eld_app_common::error::EldError;
+use eld_app_common::missing_content::MissingContentRecord;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::time::Duration;
@@ -158,9 +158,9 @@ impl PeriodicSyncService {
 #[cfg(test)]
 mod tests {
     use super::{select_missing_for_pass, MAX_MISSING_CONTENT_PER_PASS};
-    use eld_common::content_id::ContentId;
-    use eld_common::manifest_id::ManifestId;
-    use eld_common::missing_content::MissingContentRecord;
+    use eld_app_common::content_id::ContentId;
+    use eld_app_common::manifest_id::ManifestId;
+    use eld_app_common::missing_content::MissingContentRecord;
 
     fn record(n: u8, last_attempt: Option<u64>, discovered_at: u64) -> MissingContentRecord {
         let mut bytes = [0u8; 32];

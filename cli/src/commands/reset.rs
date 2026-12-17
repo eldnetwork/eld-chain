@@ -1,4 +1,4 @@
-use eld_common::error::{EldError, ErrorBuilder};
+use eld_app_common::error::{EldError, ErrorBuilder};
 use std::path::Path;
 
 use crate::output::OutputMode;

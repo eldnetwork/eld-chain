@@ -9,9 +9,9 @@ use args::{
     PinboardCommand, SubCommand, TxCommand, WalletCommand,
 };
 use clap::Parser;
-use eld_client::config::{ClientConfig, FeeConfig};
-use eld_client::facade::ChainClient;
-use eld_common::error::EldError;
+use eld_app_client::config::{ClientConfig, FeeConfig};
+use eld_app_client::facade::ChainClient;
+use eld_app_common::error::EldError;
 use output::OutputMode;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
@@ -474,7 +474,7 @@ async fn dispatch_online(
         | SubCommand::PostPinboardMessage(post) => {
             commands::pinboard::post_message(
                 cli,
-                eld_client::api::rest::PinboardMessageParams {
+                eld_app_client::api::rest::PinboardMessageParams {
                     wallet_name: post.wallet_name,
                     file_path: post.file_path,
                     content_type: post.content_type,
@@ -650,7 +650,7 @@ mod tests {
         .unwrap();
 
         let address =
-            eld_common::Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")
+            eld_app_common::Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")
                 .unwrap();
         let err = dispatch(args_in(
             dir.path(),
@@ -728,7 +728,7 @@ mod tests {
         )
         .unwrap();
         let address =
-            eld_common::Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")
+            eld_app_common::Address::parse_hex_str("0x1234567890abcdef1234567890abcdef12345678")
                 .unwrap();
         let err = dispatch_with(
             args_in(
@@ -737,7 +737,7 @@ mod tests {
                     cmd: TxCommand::Transfer(args::TransferArgs {
                         wallet_name: "alice".to_string(),
                         recipient: address,
-                        amount: eld_common::coin::Coin::new(1).unwrap(),
+                        amount: eld_app_common::coin::Coin::new(1).unwrap(),
                     }),
                 },
             ),

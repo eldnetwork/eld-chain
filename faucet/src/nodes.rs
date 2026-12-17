@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use eld_client::api::abci::AbciHttpApi;
+use eld_app_client::api::abci::AbciHttpApi;
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};

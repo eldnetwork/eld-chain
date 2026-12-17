@@ -1,7 +1,8 @@
 name: Checkout eld-tendermint-rs
 description: >
-  Place eld-tendermint-rs beside this checkout. eld-common and node_app
-  depend on eld-tendermint-proto at ../../eld-tendermint-rs/crates/proto.
+  Place eld-tendermint-rs beside this checkout. Workspace members path-depend
+  eld-abci-app / eld-app-common / eld-app-client (and node_app also
+  eld-tendermint-proto) under ../eld-tendermint-rs/crates/.
 
 outputs:
   path:
@@ -33,4 +34,7 @@ runs:
         rm -rf "$dest"
         mv "$GITHUB_WORKSPACE/eld-tendermint-rs-src" "$dest"
         test -f "$dest/crates/proto/Cargo.toml"
+        test -f "$dest/crates/app-common/Cargo.toml"
+        test -f "$dest/crates/app-client/Cargo.toml"
+        test -f "$dest/crates/abci-app/Cargo.toml"
         echo "path=${dest}" >> "$GITHUB_OUTPUT"

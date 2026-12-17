@@ -1,4 +1,4 @@
-use eld_common::error::EldError;
+use eld_app_common::error::EldError;
 use tracing_subscriber::{fmt::time::UtcTime, prelude::*, EnvFilter};
 
 pub(crate) fn init_default_logging() -> Result<(), EldError> {

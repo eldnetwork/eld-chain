@@ -1,7 +1,3 @@
-//! ABCI `Snapshot` connection and snapshot chunk manager.
-pub mod codec;
-pub mod connection;
-pub mod manager;
+//! Re-export ABCI snapshot connection/manager from sibling `eld-abci-app` (same signatures).
 
-pub use connection::{SnapshotConnection, SnapshotConnectionNewContext};
-pub use manager::SnapshotManager;
+pub use eld_abci_app::abci_interface::snapshot::*;

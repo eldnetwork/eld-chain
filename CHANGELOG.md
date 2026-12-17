@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **eld-chain** (this workspace: `eld-common`, `eld-client`, `eld-cli`, `eld-faucet`, `eld-node`) are documented here.
+All notable changes to **eld-chain** (this workspace: `eld-cli`, `eld-faucet`, `eld-node`, `eld-analytics`) are documented here. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -24,11 +24,16 @@ Crates are unpublished (`publish = false`).
 ### Removed
 
 - Dependabot (`.github/dependabot.yml`).
+- `eld-common` (`common/`). Workspace crates depend on sibling `eld-app-common` directly (same public signatures as the former crate).
+- `eld-client` (`client/`). Workspace crates depend on sibling `eld-app-client` directly (same public signatures as the former crate).
 
 ### Changed
 
+- `eld-node` builds the ABCI connections with `eld-abci-app`'s `build_abci_connections` and still listens on the ABCI port. Startup (persisted state, genesis account cache, shared app state) is unchanged.
+- Default `RUST_LOG` / compose filters include `eld_abci_app=info` so indexer sync/prune worker logs stay visible after that code moved out of `eld-node`.
+- `eld-node` `config` (`AppConfig`, `ConsensusConfig`, `NodeRuntimeConfig`, `StorageLimits`, `resolve_db_path`, loaders), `errors`, `node_identity`, `sys_disk`, `broadcast_log`, `api::pagination`, `storage` (minus pinboard prune/GC workers), `app_state` (minus unit tests; committed-head CADO lookup moved here from `api/cado`), `capacity`, `indexer` (`TransactionIndexer`, sync/prune threads, wire types), `abci_interface::{chain_tip, snapshot, info, mempool, content, consensus}` (Consensus connection + block methods + tx processors; unit tests stay local), and `ContentTempStorage` live in sibling `eld-abci-app` and are re-exported (same signatures). Indexer still starts via dedicated `std::thread::spawn` workers. Needs a tm-rs pin that includes Eld-patched `abci-rs` / `tendermint-proto` 0.23.7. Workspace `rocksdb` is `0.24` (`eld-node` + `eld-analytics`) to match.
 - Content-channel blob cap in `eld-node` uses `eld_tendermint_proto::constants::MAX_BLOB_BYTES` instead of a local `1024 * 1024` duplicate. Needs a sibling `eld-tendermint-rs` that exports that const (bump the checkout pin after that lands).
-- `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. `eld-common` path-deps the sibling proto crate (faucet/analytics images need the `eld_tm` build context).
+- `ProtocolConstants::local_dev` and consensus tests use `eld_tendermint_proto::constants::BLOCKS_PER_EPOCH`. Callers path-dep sibling `eld-app-common` / proto (faucet/analytics images need the `eld_tm` build context).
 - Node app GHCR images bake `ELD_APP_VERSION` from the publishing git tag (`eld-app-v*.*.*`) so `abci_info` reports that tag without a separate env var.
 - Bump `serde_json` to `1.0.157` for RustSec advisories on `1.0.151`.
 - Bump `serde`, `serde_derive`, and `serde_core` to `1.0.230`.
@@ -56,8 +61,8 @@ This is experimental: protocol constants are local-dev values, not mainnet econo
 ### Added
 
 - Workspace crates:
-  - `eld-common` — protocol types, validation, `Wallet`, CADO, capacity proofs, pinboard/namespaces ([common/CHANGELOG.md](common/CHANGELOG.md)).
-  - `eld-client` — Tendermint RPC, app REST, faucet, `ChainClient`, CWD config, wallet files ([client/CHANGELOG.md](client/CHANGELOG.md)).
+  - `eld-common` — protocol types, validation, `Wallet`, CADO, capacity proofs, pinboard/namespaces (later moved to sibling `eld-app-common`; this crate was removed).
+  - `eld-client` — Tendermint RPC, app REST, faucet, `ChainClient`, CWD config, wallet files (later moved to sibling `eld-app-client`; this crate was removed).
   - `eld-node` — Tendermint ABCI application (RocksDB, libp2p, Axum REST).
 - Local Docker Compose: single-node and 4-node stacks under `deploy/docker/local/`, plus start/stop scripts.
 - GHCR multi-arch release image (`linux/amd64`, `linux/arm64`) via `.github/workflows/eld-app-image.yml` on `v*.*.*` tags.

@@ -1,10 +1,4 @@
-//! Content connection. Same ABCI listener as info, consensus, mempool, and snapshot.
+//! Re-export ABCI Content connection from sibling `eld-abci-app` (same signatures).
 
-mod connection;
-mod handler;
-mod proof;
-mod temp_storage;
-
-pub use connection::{ContentConnection, ContentContext};
-pub(crate) use handler::blob_matches_content_id;
-pub(crate) use temp_storage::ContentTempStorage;
+#[allow(unused_imports)] // path-compat re-export shell
+pub use eld_abci_app::abci_interface::content::*;

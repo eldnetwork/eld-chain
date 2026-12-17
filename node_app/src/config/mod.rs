@@ -1,14 +1,16 @@
-pub mod app_config;
-pub mod loader;
-pub mod node_runtime_config;
+//! Node config types live in sibling `eld-abci-app` (same signatures).
 
-mod consensus_config;
-mod db_path;
-mod storage_limits;
+pub mod app_config {
+    pub use eld_abci_app::config::app_config::*;
+}
+pub mod loader {
+    pub use eld_abci_app::config::loader::*;
+}
+pub mod node_runtime_config {
+    pub use eld_abci_app::config::node_runtime_config::*;
+}
 
-pub use app_config::AppConfig;
-pub use consensus_config::ConsensusConfig;
-pub use db_path::resolve_db_path;
-pub use eld_common::fee::FeeConfig;
-pub use node_runtime_config::{HttpCorsConfig, NodeRuntimeConfig};
-pub use storage_limits::StorageLimits;
+pub use eld_abci_app::config::{
+    resolve_db_path, AppConfig, ConsensusConfig, HttpCorsConfig, NodeRuntimeConfig, StorageLimits,
+};
+pub use eld_app_common::fee::FeeConfig;

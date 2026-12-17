@@ -1,5 +1,5 @@
 # ID and hex conventions
 
-This document is maintained in **`eld-common`** to avoid drift.
+This document is maintained in **`eld-app-common`** (sibling `eld-tendermint-rs`) to avoid drift.
 
-See [common/TYPE_DESIGN.md](common/TYPE_DESIGN.md) for address, content ID, and hex parsing/display rules used across the workspace.
+See the [eld-app-common README — ID and hex conventions](https://github.com/eldnetwork/eld-tendermint-rs/blob/main/crates/app-common/README.md#id-and-hex-conventions).

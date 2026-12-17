@@ -1,9 +1,7 @@
-use super::connection::ConsensusConnectionNewContext;
-use super::rewards::ValidatorRewardManager;
+use super::{ConsensusConnection, ConsensusConnectionNewContext, ValidatorRewardManager};
 use crate::abci_interface::chain_tip::ChainTip;
 use crate::abci_interface::mempool::MempoolConnection;
 use crate::abci_interface::snapshot::SnapshotManager;
-use crate::abci_interface::ConsensusConnection;
 use crate::app_state::{AppState, FrontierSnapshotStore, LivePinSet};
 use crate::capacity::capacity_manager::CapacityManager;
 use crate::config::ConsensusConfig;
@@ -17,17 +15,17 @@ use abci::types::{
     RequestDeliverTx, RequestEndBlock, ValidatorUpdate,
 };
 use ed25519_dalek::SigningKey;
-use eld_client::config::ClientConfig;
-use eld_common::account::Account;
-use eld_common::address::Address;
-use eld_common::cado::{CadoPath, CadoPathKey, CadoType};
-use eld_common::capacity::CapacityConfig;
-use eld_common::coin::Coin;
-use eld_common::fee::calculate_dynamic_fee;
-use eld_common::nonce::Nonce;
-use eld_common::protocol_constants::ProtocolHandle;
-use eld_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
-use eld_common::validation::safe_deserialize_account_data;
+use eld_app_client::config::ClientConfig;
+use eld_app_common::account::Account;
+use eld_app_common::address::Address;
+use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
+use eld_app_common::capacity::CapacityConfig;
+use eld_app_common::coin::Coin;
+use eld_app_common::fee::calculate_dynamic_fee;
+use eld_app_common::nonce::Nonce;
+use eld_app_common::protocol_constants::ProtocolHandle;
+use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
+use eld_app_common::validation::safe_deserialize_account_data;
 use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
 use std::sync::{Arc, Mutex, RwLock};
 use tempfile::TempDir;
@@ -64,14 +62,14 @@ fn mock_consensus_connection() -> ConsensusConnection<HybridStorage> {
         node_url: None,
         app_url: None,
     };
-    let cli = Arc::new(eld_client::facade::ChainClient::new(
+    let cli = Arc::new(eld_app_client::facade::ChainClient::new(
         cli_config,
-        eld_common::fee::FeeConfig::default(),
+        eld_app_common::fee::FeeConfig::default(),
     ));
     let local_identity = Arc::new(RwLock::new(LocalNodeIdentity::default()));
     let chain_tip = Arc::new(ChainTip::default());
 
-    use eld_common::address::Address;
+    use eld_app_common::address::Address;
 
     let test_provider =
         Address::parse_hex_str("0xcccccccccccccccccccccccccccccccccccccccc").expect("provider");
@@ -182,7 +180,7 @@ fn seed_sender_account(
     signing_key: &ed25519_dalek::SigningKey,
     balance: u128,
 ) {
-    use eld_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
+    use eld_app_common::cado::{CADOMetadata, CadoBody, CadoPath, CadoPathKey, CadoType};
     use sha2::{Digest, Sha256};
 
     if state.app_hash().is_empty() {
@@ -218,8 +216,8 @@ fn signed_add_namespace_tx(
     chain_id: &str,
 ) -> Tx {
     use crate::config::FeeConfig;
-    use eld_common::fee::calculate_dynamic_fee;
-    use eld_common::tx::{AddNamespaceTx, Payload, TxPublicKey, TxSig};
+    use eld_app_common::fee::calculate_dynamic_fee;
+    use eld_app_common::tx::{AddNamespaceTx, Payload, TxPublicKey, TxSig};
 
     let sender =
         Address::from_public_key(&signing_key.verifying_key()).expect("derive address in test");
@@ -239,7 +237,7 @@ fn signed_add_namespace_tx(
     assert!(tx.verify(chain_id).expect("verify"));
     assert_eq!(
         tx.payload.r#type,
-        eld_common::constants::tx_type::TX_TYPE_ADD_NAMESPACE
+        eld_app_common::constants::tx_type::TX_TYPE_ADD_NAMESPACE
     );
     tx
 }
@@ -295,7 +293,7 @@ async fn test_add_namespace_commit_flushes_registry_to_cache_and_trie() {
             .envelope
             .namespace_registry_cache
             .contains_key("peter"));
-        let path = eld_common::namespace::slug_to_namespace_cadopath("peter").expect("path");
+        let path = eld_app_common::namespace::slug_to_namespace_cadopath("peter").expect("path");
         assert!(
             state
                 .envelope
@@ -310,7 +308,7 @@ async fn test_add_namespace_commit_flushes_registry_to_cache_and_trie() {
 
     let committed = consensus.committed_state.lock().expect("committed lock");
     assert!(committed.envelope.namespace_registry_cache.is_empty());
-    let path = eld_common::namespace::slug_to_namespace_cadopath("peter").expect("path");
+    let path = eld_app_common::namespace::slug_to_namespace_cadopath("peter").expect("path");
     assert!(committed
         .envelope
         .committed_cado_cache
@@ -420,7 +418,7 @@ async fn init_chain_stages_validator_accounts_until_first_commit() {
     use crate::storage::traits::CADOStorage;
     use abci::async_api::Consensus;
     use abci::types::{RequestBeginBlock, RequestCommit, RequestEndBlock, RequestInitChain, Sum};
-    use eld_common::cado::{CadoPath, CadoPathKey, CadoType};
+    use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
 
     let consensus = mock_consensus_connection();
     let storage = consensus.storage.clone();
@@ -523,7 +521,7 @@ async fn init_chain_stages_validator_accounts_until_first_commit() {
 #[tokio::test]
 async fn end_block_frontier_stays_below_live_pin_then_reaches_height_once_expired() {
     use abci::async_api::Consensus;
-    use eld_common::pinboard::PinboardMessageMetadata;
+    use eld_app_common::pinboard::PinboardMessageMetadata;
 
     let consensus = mock_consensus_connection();
     let creation_height = 5i64;
@@ -614,7 +612,7 @@ async fn end_block_frontier_stays_below_live_pin_then_reaches_height_once_expire
 #[tokio::test]
 async fn end_block_reports_frontier_only_at_epoch_boundary() {
     use abci::async_api::Consensus;
-    use eld_common::pinboard::PinboardMessageMetadata;
+    use eld_app_common::pinboard::PinboardMessageMetadata;
 
     let consensus = mock_consensus_connection();
     let blocks_per_epoch = consensus.protocol_constants().blocks_per_epoch;
@@ -709,10 +707,10 @@ async fn end_block_reports_frontier_only_at_epoch_boundary() {
 #[test]
 fn build_challenged_capacity_provider_data_skips_unregistered_providers() {
     use ed25519_dalek::SigningKey;
-    use eld_common::address::Address;
-    use eld_common::coin::Coin;
-    use eld_common::public_key::PublicKey;
-    use eld_common::validator::CapacityValidatorInfo;
+    use eld_app_common::address::Address;
+    use eld_app_common::coin::Coin;
+    use eld_app_common::public_key::PublicKey;
+    use eld_app_common::validator::CapacityValidatorInfo;
 
     let registered = Address::parse_hex_str("0x2222222222222222222222222222222222222222")
         .expect("registered provider");
@@ -732,7 +730,7 @@ fn build_challenged_capacity_provider_data_skips_unregistered_providers() {
         last_merkle_root_update: Some(1),
         registered_block: 1,
         registration_duration: 1000,
-        node_id: eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
+        node_id: eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id"),
     }];
 
     let data = ConsensusConnection::<HybridStorage>::build_challenged_capacity_provider_data(
@@ -747,7 +745,7 @@ fn build_challenged_capacity_provider_data_skips_unregistered_providers() {
     assert_eq!(data[0].3, Some(50));
     assert_eq!(
         data[0].4,
-        eld_common::NodeId::from_slice(&[0x11; 20]).expect("node id")
+        eld_app_common::NodeId::from_slice(&[0x11; 20]).expect("node id")
     );
 }
 
@@ -811,9 +809,9 @@ fn in_process_harness() -> InProcessHarness {
     let rocksdb_storage = Arc::new(RocksDBStorage::new(rocksdb_dir.path()).expect("rocksdb"));
     let storage = Arc::new(HybridStorage::new(rocksdb_storage));
     let snapshot_manager = Arc::new(SnapshotManager::new(storage.clone()));
-    let cli = Arc::new(eld_client::facade::ChainClient::new(
+    let cli = Arc::new(eld_app_client::facade::ChainClient::new(
         dummy_client_config(),
-        eld_common::fee::FeeConfig::default(),
+        eld_app_common::fee::FeeConfig::default(),
     ));
     let test_provider =
         Address::parse_hex_str("0xcccccccccccccccccccccccccccccccccccccccc").expect("provider");

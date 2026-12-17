@@ -1,0 +1,129 @@
+# 4-node rust-Tendermint compose for the EC2 host. One process per node.
+# This file sits next to nodes/, wallets/, and faucet/. Copy the directory to ~/cluster.
+# Tendermint is TM_RS_IMAGE (home /tendermint-rs/.tendermint). The app runs in that process.
+# The data volume is that home dir. App state is eld-data-N at /app/data.
+# unsafe-reset-all deletes data/, which fails when data/ itself is the mount point.
+# Config stays a bind mount on config/.
+# Project name is deploy-unified so volumes stay off `deploy` and `deploy-tm-rs`.
+# Container names and host ports match compose.ghcr.tm-rs.yaml; stop that stack first.
+# App HTTP uses host ports 9001-9004. Inside the container it is 9001.
+name: deploy-unified
+
+x-tm-env: &tm-env
+  TMHOME: /tendermint-rs/.tendermint
+  ELD_CONSENSUS_CONFIG_PATH: /app/config/consensus_config.json
+  ELD_DB_PATH: /app/data/rocksdb
+  ELD_SNAPSHOT_QUERY_TOKEN: ${ELD_SNAPSHOT_QUERY_TOKEN}
+  RUST_LOG: eld_node=info,eld_abci_app=info,eld_app_common=info,eld_app_client=info,abci=warn
+
+x-tendermint: &tendermint-common
+  image: ${TM_RS_IMAGE}
+  pull_policy: always
+  # The app reads config/config.json and wallets/wallets.json from the working directory.
+  working_dir: /app
+  restart: unless-stopped
+  logging:
+    driver: awslogs
+    options:
+      awslogs-region: us-east-1
+      awslogs-group: /eld-node/docker
+      awslogs-create-group: "true"
+      tag: "{{.Name}}"
+  networks:
+    - eld-network
+
+services:
+  tendermint-1:
+    <<: *tendermint-common
+    container_name: tendermint-1
+    ports:
+      - "26656:26656"
+      - "26657:26657"
+      - "26660:26660"
+      # App HTTP. Same host port eld-app-1 used. Inside the container this is 9001.
+      - "9001:9001"
+    volumes:
+      - tendermint-data-1:/tendermint-rs/.tendermint
+      - ./nodes/1/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-1:/app/data
+      - ./nodes/1/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
+    environment:
+      <<: *tm-env
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-1
+
+  tendermint-2:
+    <<: *tendermint-common
+    container_name: tendermint-2
+    ports:
+      - "26666:26656"
+      - "26667:26657"
+      - "26670:26660"
+      - "9002:9001"
+    volumes:
+      - tendermint-data-2:/tendermint-rs/.tendermint
+      - ./nodes/2/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-2:/app/data
+      - ./nodes/2/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
+    environment:
+      <<: *tm-env
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-2
+
+  tendermint-3:
+    <<: *tendermint-common
+    container_name: tendermint-3
+    ports:
+      - "26676:26656"
+      - "26677:26657"
+      - "26680:26660"
+      - "9003:9001"
+    volumes:
+      - tendermint-data-3:/tendermint-rs/.tendermint
+      - ./nodes/3/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-3:/app/data
+      - ./nodes/3/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
+    environment:
+      <<: *tm-env
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-3
+
+  tendermint-4:
+    <<: *tendermint-common
+    container_name: tendermint-4
+    ports:
+      - "26686:26656"
+      - "26687:26657"
+      - "26690:26660"
+      - "9004:9001"
+    volumes:
+      - tendermint-data-4:/tendermint-rs/.tendermint
+      - ./nodes/4/tendermint:/tendermint-rs/.tendermint/config
+      - eld-data-4:/app/data
+      - ./nodes/4/app:/app/config:ro
+      - ./wallets/wallets.json:/app/wallets/wallets.json:ro
+    environment:
+      <<: *tm-env
+      ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-4
+
+volumes:
+  eld-data-1:
+    driver: local
+  eld-data-2:
+    driver: local
+  eld-data-3:
+    driver: local
+  eld-data-4:
+    driver: local
+  tendermint-data-1:
+    driver: local
+  tendermint-data-2:
+    driver: local
+  tendermint-data-3:
+    driver: local
+  tendermint-data-4:
+    driver: local
+
+networks:
+  eld-network:
+    driver: bridge

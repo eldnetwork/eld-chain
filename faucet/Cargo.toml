@@ -23,8 +23,8 @@ actix-web = "=4.17.0"
 # 4.17 allows actix-http 3.20, which needs Rust 1.89.
 actix-http = "=3.19.0"
 chrono = "0.4.40"
-eld_common = { path = "../common", version = "0.0.1", package = "eld-common" }
-eld_client = { path = "../client", version = "0.0.1", package = "eld-client" }
+eld-app-common = { workspace = true }
+eld-app-client = { workspace = true }
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

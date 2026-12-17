@@ -1,23 +1,24 @@
-//! ABCI `Consensus` connection: deliver-tx dispatch, transaction processors, and state machine hooks.
+//! ABCI `Consensus` connection lives in sibling `eld-abci-app` (same signatures).
 
-mod abci;
-mod begin_block;
-mod challenges;
-mod commit;
-mod connection;
-mod deliver_tx;
-mod end_block;
-mod epoch;
-mod init_chain;
-mod rewards;
+pub mod tx_deliver {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::abci_interface::consensus::tx_deliver::*;
+}
+pub mod tx_processor {
+    #[allow(unused_imports)] // path-compat re-export shell
+    pub use eld_abci_app::abci_interface::consensus::tx_processor::*;
+}
 
-pub mod tx_deliver;
-pub mod tx_processor;
-
-pub use connection::{ConsensusConnection, ConsensusConnectionNewContext};
+#[allow(unused_imports)] // path-compat re-export shell
+pub use eld_abci_app::abci_interface::consensus::{
+    ConsensusConnection, ConsensusConnectionNewContext,
+};
 
 #[cfg(test)]
-pub(crate) use end_block::second_to_last_epoch_height;
+#[allow(unused_imports)]
+pub(crate) use eld_abci_app::abci_interface::consensus::{
+    second_to_last_epoch_height, ValidatorRewardManager,
+};
 
 #[cfg(test)]
 mod tests;
