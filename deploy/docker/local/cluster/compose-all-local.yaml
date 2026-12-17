@@ -147,6 +147,8 @@ services:
       - "26656:26656"
       - "26657:26657"
       - "26660:26660"
+      # App HTTP in local mode. Proxy keeps host 9001 on eld-app-1.
+      - "19001:9001"
     volumes:
       - tendermint-data-1:/tendermint-rs/.tendermint
       - ./nodes/1/tendermint:/tendermint-rs/.tendermint/config
@@ -169,6 +171,7 @@ services:
       - "26666:26656"
       - "26667:26657"
       - "26670:26660"
+      - "19002:9001"
     volumes:
       - tendermint-data-2:/tendermint-rs/.tendermint
       - ./nodes/2/tendermint:/tendermint-rs/.tendermint/config
@@ -191,6 +194,7 @@ services:
       - "26676:26656"
       - "26677:26657"
       - "26680:26660"
+      - "19003:9001"
     volumes:
       - tendermint-data-3:/tendermint-rs/.tendermint
       - ./nodes/3/tendermint:/tendermint-rs/.tendermint/config
@@ -213,6 +217,7 @@ services:
       - "26686:26656"
       - "26687:26657"
       - "26690:26660"
+      - "19004:9001"
     volumes:
       - tendermint-data-4:/tendermint-rs/.tendermint
       - ./nodes/4/tendermint:/tendermint-rs/.tendermint/config

@@ -1,5 +1,4 @@
 mod abci_interface;
-mod api;
 mod app_state;
 mod broadcast_log;
 mod capacity;
