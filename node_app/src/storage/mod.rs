@@ -1,5 +1,6 @@
 //! Storage lives in sibling `eld-abci-app` (same signatures).
-//! Pinboard prune/GC workers stay here (need CapacityManager + ChainTip).
+//! Pinboard prune and blob GC workers live there too. These modules re-export
+//! the start functions so `runtime` keeps its call.
 
 pub mod pinboard_blob_gc;
 pub mod pinboard_prune;
