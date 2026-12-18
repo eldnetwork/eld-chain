@@ -3,7 +3,7 @@
 # App image is ghcr.io/eldnetwork/eld-chain. Tendermint is TM_RS_IMAGE
 # (home /tendermint-rs/.tendermint). The data volume is that home dir.
 # unsafe-reset-all deletes data/, which fails when data/ itself is the mount point.
-# Config stays a bind mount on config/.
+# nodes/N/tendermint is the config bind mount for Tendermint and for /app/config.
 # Faucet and analytics stay off unless the start script passes their profiles.
 name: deploy-tm-rs
 
@@ -52,7 +52,7 @@ services:
       - "9001:9001"
     volumes:
       - eld-data-1:/app/data
-      - ./nodes/1/app:/app/config:ro
+      - ./nodes/1/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *app-log
@@ -73,7 +73,7 @@ services:
       - "9002:9001"
     volumes:
       - eld-data-2:/app/data
-      - ./nodes/2/app:/app/config:ro
+      - ./nodes/2/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *app-log
@@ -94,7 +94,7 @@ services:
       - "9003:9001"
     volumes:
       - eld-data-3:/app/data
-      - ./nodes/3/app:/app/config:ro
+      - ./nodes/3/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *app-log
@@ -115,7 +115,7 @@ services:
       - "9004:9001"
     volumes:
       - eld-data-4:/app/data
-      - ./nodes/4/app:/app/config:ro
+      - ./nodes/4/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *app-log

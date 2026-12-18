@@ -61,7 +61,7 @@ RSYNC_RSH="ssh -i ${EC2_SSH_KEY_FILE} -p ${EC2_SSH_PORT} -o StrictHostKeyCheckin
 
 rsync -a --exclude '.DS_Store' -e "$RSYNC_RSH" "${CLUSTER_DIR}/" "${REMOTE}:cluster/"
 
-"${SSH[@]}" "$REMOTE" "cat > cluster/.env && chmod 600 cluster/.env cluster/wallets/wallets.json cluster/faucet/wallets.json cluster/nodes/*/app/p2p_keypair.json cluster/nodes/*/tendermint/node_key.json cluster/nodes/*/tendermint/priv_validator_key.json" <<EOF
+"${SSH[@]}" "$REMOTE" "cat > cluster/.env && chmod 600 cluster/.env cluster/wallets/wallets.json cluster/faucet/wallets.json cluster/nodes/*/tendermint/p2p_keypair.json cluster/nodes/*/tendermint/node_key.json cluster/nodes/*/tendermint/priv_validator_key.json" <<EOF
 NODE_APP_VERSION_TAG_GHCR=${NODE_APP_VERSION_TAG_GHCR}
 TM_RS_IMAGE=${TM_RS_IMAGE}
 ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}

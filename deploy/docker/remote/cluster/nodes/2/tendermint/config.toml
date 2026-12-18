@@ -183,7 +183,7 @@ peer_query_maj23_sleep_duration = "2s"
 
 [tx_index]
 
-indexer = "kv"
+indexer = "null"
 
 
 [instrumentation]

@@ -3,7 +3,9 @@
 # Tendermint is TM_RS_IMAGE (home /tendermint-rs/.tendermint). The app runs in that process.
 # The data volume is that home dir. App state is eld-data-N at /app/data.
 # unsafe-reset-all deletes data/, which fails when data/ itself is the mount point.
-# Config stays a bind mount on config/.
+# nodes/N/tendermint holds Tendermint config and the app's config.json and
+# consensus_config.json. That directory is mounted at the Tendermint config path
+# and at /app/config.
 # Project name is deploy-unified so volumes stay off `deploy` and `deploy-tm-rs`.
 # Container names and host ports match compose.ghcr.tm-rs.yaml; stop that stack first.
 # App HTTP uses host ports 9001-9004. Inside the container it is 9001.
@@ -46,7 +48,7 @@ services:
       - tendermint-data-1:/tendermint-rs/.tendermint
       - ./nodes/1/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-1:/app/data
-      - ./nodes/1/app:/app/config:ro
+      - ./nodes/1/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -64,7 +66,7 @@ services:
       - tendermint-data-2:/tendermint-rs/.tendermint
       - ./nodes/2/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-2:/app/data
-      - ./nodes/2/app:/app/config:ro
+      - ./nodes/2/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -82,7 +84,7 @@ services:
       - tendermint-data-3:/tendermint-rs/.tendermint
       - ./nodes/3/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-3:/app/data
-      - ./nodes/3/app:/app/config:ro
+      - ./nodes/3/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -100,7 +102,7 @@ services:
       - tendermint-data-4:/tendermint-rs/.tendermint
       - ./nodes/4/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-4:/app/data
-      - ./nodes/4/app:/app/config:ro
+      - ./nodes/4/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env

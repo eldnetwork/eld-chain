@@ -1074,6 +1074,7 @@ dependencies = [
  "bincode",
  "ed25519-dalek",
  "eld-app-common",
+ "eld-tendermint-proto",
  "hex",
  "rand 0.9.5",
  "reqwest 0.12.28",
