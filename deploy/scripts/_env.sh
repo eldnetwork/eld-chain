@@ -27,9 +27,5 @@ require_env() {
   fi
 }
 
-require_env TENDERMINT_VERSION_TAG
-require_env NODE_APP_VERSION_TAG
-
-ELD_TM_IMAGE="eld-tendermint:${TENDERMINT_VERSION_TAG}"
-ELD_APP_IMAGE="eld-app:${NODE_APP_VERSION_TAG}"
-ELD_BASE_IMAGE="eld-base:${NODE_APP_VERSION_TAG}"
+# The node image is eld-tendermint-rs (local tag or TM_RS_IMAGE).
+# Scripts that need a tag call require_env themselves.

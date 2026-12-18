@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **eld-chain** (this workspace: `eld-cli`, `eld-faucet`, `eld-node`, `eld-analytics`) are documented here. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
+All notable changes to **eld-chain** (this workspace: `eld-cli`, `eld-faucet`, `eld-analytics`) are documented here. The node process is `eld-tendermint` in sibling `eld-tendermint-rs`. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -8,6 +8,10 @@ Git tags, GHCR image tags, and `Cargo.toml` versions use the same number.
 Crates are unpublished (`publish = false`).
 
 ## [Unreleased]
+
+### Removed
+
+- `node_app` (`eld-node`). The only node process is the unified `eld-tendermint` binary. App-state and consensus unit tests now live in sibling `eld-abci-app`. Compose runs that one process per node.
 
 ### Added
 
@@ -29,6 +33,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- Cluster start scripts that used to launch Tendermint plus a separate ABCI app now start only `eld-tendermint`, whether the image is built locally or pulled as `TM_RS_IMAGE`.
 - `eld-node` builds the ABCI connections with `eld-abci-app`'s `build_abci_connections` and still listens on the ABCI port. Startup (persisted state, genesis account cache, shared app state) is unchanged.
 - Default `RUST_LOG` / compose filters include `eld_abci_app=info` so indexer sync/prune worker logs stay visible after that code moved out of `eld-node`.
 - `eld-node` `config` (`AppConfig`, `ConsensusConfig`, `NodeRuntimeConfig`, `StorageLimits`, `resolve_db_path`, loaders), `errors`, `node_identity`, `sys_disk`, `broadcast_log`, `api::pagination`, `storage` (minus pinboard prune/GC workers), `app_state` (minus unit tests; committed-head CADO lookup moved here from `api/cado`), `capacity`, `indexer` (`TransactionIndexer`, sync/prune threads, wire types), `abci_interface::{chain_tip, snapshot, info, mempool, content, consensus}` (Consensus connection + block methods + tx processors; unit tests stay local), and `ContentTempStorage` live in sibling `eld-abci-app` and are re-exported (same signatures). Indexer still starts via dedicated `std::thread::spawn` workers. Needs a tm-rs pin that includes Eld-patched `abci-rs` / `tendermint-proto` 0.23.7. Workspace `rocksdb` is `0.24` (`eld-node` + `eld-analytics`) to match.

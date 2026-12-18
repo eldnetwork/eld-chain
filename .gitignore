@@ -1,8 +1,6 @@
 /target
 **/*.rs.bk
 
-node_app/data/
-node_app/tx_responses/
 faucet/data/
 
 .idea/
@@ -36,7 +34,7 @@ deploy/docker/remote/cluster/nodes/*/tendermint/p2p_keypair.json
 deploy/docker/remote/cluster/nodes/*/tendermint/node_key.json
 deploy/docker/remote/cluster/nodes/*/tendermint/priv_validator_key.json
 deploy/docker/remote/cluster/nodes/*/tendermint/addrbook.json
-deploy/docker/local/cluster/nodes/*/app/p2p_keypair.json
+deploy/docker/local/cluster/nodes/*/tendermint/p2p_keypair.json
 deploy/docker/local/cluster/nodes/*/tendermint/node_key.json
 deploy/docker/local/cluster/nodes/*/tendermint/priv_validator_key.json
 deploy/docker/local/cluster/nodes/*/tendermint/addrbook.json

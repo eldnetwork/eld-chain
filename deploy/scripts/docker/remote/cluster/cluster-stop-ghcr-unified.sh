@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SSH to the EC2 host and stop the rust-Tendermint 4-node stack in ~/cluster
-# (compose project deploy-unified): all eld-app, Tendermint, faucet, and analytics
+# (compose project deploy-unified): Tendermint, faucet, and analytics
 # containers, plus the compose network. Chain / Tendermint / faucet named
 # volumes are left in place. The analytics-data volume is removed so the next
 # --with-analytics start does not reuse an old CollectionRun store.
@@ -71,13 +71,12 @@ require_env() {
   fi
 }
 
-require_env NODE_APP_VERSION_TAG_GHCR
 require_env TM_RS_IMAGE
 
 # Matches `name:` in compose.ghcr.unified.yaml.
 ANALYTICS_VOLUME="deploy-unified_analytics-data"
 
-echo "Stopping 4-node rust-Tendermint compose on ${HOSTNAME} using ghcr.io/eldnetwork/eld-chain:${NODE_APP_VERSION_TAG_GHCR} and ${TM_RS_IMAGE}"
+echo "Stopping 4-node rust-Tendermint compose on ${HOSTNAME} using ${TM_RS_IMAGE}"
 docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
   --profile faucet --profile analytics down --remove-orphans </dev/null
 

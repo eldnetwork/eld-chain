@@ -14,8 +14,8 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo "missing env file: $ENV_FILE" >&2
   exit 1
 fi
-if [[ ! -f "${CLUSTER_DIR}/compose.ghcr.tm-rs.yaml" ]]; then
-  echo "missing ${CLUSTER_DIR}/compose.ghcr.tm-rs.yaml" >&2
+if [[ ! -f "${CLUSTER_DIR}/compose.ghcr.unified.yaml" ]]; then
+  echo "missing ${CLUSTER_DIR}/compose.ghcr.unified.yaml" >&2
   exit 1
 fi
 if [[ ! -f "${CLUSTER_DIR}/wallets/wallets.json" ]]; then
@@ -39,7 +39,6 @@ require_env EC2_HOST
 require_env EC2_USER
 require_env EC2_SSH_KEY_FILE
 require_env EC2_SSH_PORT
-require_env NODE_APP_VERSION_TAG_GHCR
 require_env TM_RS_IMAGE
 require_env ELD_SNAPSHOT_QUERY_TOKEN
 require_env FAUCET_VERSION_TAG
@@ -62,7 +61,6 @@ RSYNC_RSH="ssh -i ${EC2_SSH_KEY_FILE} -p ${EC2_SSH_PORT} -o StrictHostKeyCheckin
 rsync -a --exclude '.DS_Store' -e "$RSYNC_RSH" "${CLUSTER_DIR}/" "${REMOTE}:cluster/"
 
 "${SSH[@]}" "$REMOTE" "cat > cluster/.env && chmod 600 cluster/.env cluster/wallets/wallets.json cluster/faucet/wallets.json cluster/nodes/*/tendermint/p2p_keypair.json cluster/nodes/*/tendermint/node_key.json cluster/nodes/*/tendermint/priv_validator_key.json" <<EOF
-NODE_APP_VERSION_TAG_GHCR=${NODE_APP_VERSION_TAG_GHCR}
 TM_RS_IMAGE=${TM_RS_IMAGE}
 ELD_SNAPSHOT_QUERY_TOKEN=${ELD_SNAPSHOT_QUERY_TOKEN}
 FAUCET_VERSION_TAG=${FAUCET_VERSION_TAG}

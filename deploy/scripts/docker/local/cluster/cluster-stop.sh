@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Stop the local 4-node stack: all eld-app and Tendermint containers, plus the
-# compose network. Named volumes (chain / Tendermint data) are left in place so
-# cluster-start-with-history.sh can resume. Does not rebuild or pull images.
-# Image tags come from deploy/.env (or DEPLOY_ENV_FILE).
+# Stop the local 4-node stack (compose project deploy): the Tendermint
+# containers, the faucet when it is running, and the compose network.
+# Named volumes are left in place so cluster-start-with-history.sh can resume.
+# compose.ghcr.yaml uses the same project name, so this also stops that stack.
+# Does not pull images.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../../../_env.sh"
 COMPOSE_FILE="$DEPLOY_DIR/docker/local/cluster/compose.yaml"
 
-echo "Stopping 4-node compose using ${ELD_APP_IMAGE} and ${ELD_TM_IMAGE}"
+echo "Stopping 4-node compose (eld-tendermint-rs:latest)"
 docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" --profile faucet down --remove-orphans
 
 echo "Stopped 4-node compose (volumes kept)."

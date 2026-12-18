@@ -7,7 +7,7 @@
 # consensus_config.json. That directory is mounted at the Tendermint config path
 # and at /app/config.
 # Project name is deploy-unified so volumes stay off `deploy` and `deploy-tm-rs`.
-# Container names and host ports match compose.ghcr.tm-rs.yaml; stop that stack first.
+# Container names and host ports are tendermint-1..4. Stop any older stack that uses those names first.
 # App HTTP uses host ports 9001-9004. Inside the container it is 9001.
 name: deploy-unified
 
@@ -108,6 +108,74 @@ services:
       <<: *tm-env
       ELD_CAPACITY_VALIDATOR_WALLET_NAME: wallet-capacity-validator-4
 
+  eld-faucet:
+    profiles: ["faucet"]
+    image: ghcr.io/eldnetwork/eld-faucet:${FAUCET_VERSION_TAG:-local}
+    pull_policy: always
+    container_name: eld-faucet
+    restart: unless-stopped
+    depends_on:
+      tendermint-1:
+        condition: service_started
+    networks:
+      - eld-network
+    ports:
+      - "8080:8080"
+    environment:
+      FAUCET_WALLET_PATH: /app/wallets/wallets.json
+      FAUCET_DB_PATH: /app/data/faucet.db
+      RUST_LOG: eld_faucet=info,eld_app_client=info
+    volumes:
+      - faucet-data:/app/data
+      - ./faucet/config:/app/config:ro
+      - ./faucet/wallets.json:/app/wallets/wallets.json:ro
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: /eld-node/docker
+        awslogs-create-group: "true"
+        tag: "{{.Name}}"
+
+  eld-analytics:
+    profiles: ["analytics"]
+    image: ghcr.io/eldnetwork/eld-analytics:${ANALYTICS_TAG_GHCR}
+    pull_policy: always
+    container_name: eld-analytics
+    restart: unless-stopped
+    networks:
+      - eld-network
+    ports:
+      - "9010:9002"
+    environment:
+      ANALYTICS_DB_PATH: /data/analytics.rocksdb
+      ANALYTICS_LISTEN: 0.0.0.0:9002
+      FIRST_COLLECTION_DELAY_SECS: "180"
+      COLLECTION_INTERVAL_SECS: "1800"
+      NODE_IDS: "1,2,3,4"
+      TENDERMINT_PATH_PREFIX: /tendermint-
+      TENDERMINT_DATA_SUBDIR: data
+      ABCI_PATH_PREFIX: /eld-
+      TENDERMINT_RPC_URL: http://tendermint-1:26657
+      RUST_LOG: eld_analytics=info
+    volumes:
+      - tendermint-data-1:/tendermint-1:ro
+      - tendermint-data-2:/tendermint-2:ro
+      - tendermint-data-3:/tendermint-3:ro
+      - tendermint-data-4:/tendermint-4:ro
+      - eld-data-1:/eld-1:ro
+      - eld-data-2:/eld-2:ro
+      - eld-data-3:/eld-3:ro
+      - eld-data-4:/eld-4:ro
+      - analytics-data:/data
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: /eld-node/docker
+        awslogs-create-group: "true"
+        tag: "{{.Name}}"
+
 volumes:
   eld-data-1:
     driver: local
@@ -124,6 +192,10 @@ volumes:
   tendermint-data-3:
     driver: local
   tendermint-data-4:
+    driver: local
+  faucet-data:
+    driver: local
+  analytics-data:
     driver: local
 
 networks:

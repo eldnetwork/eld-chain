@@ -1,6 +1,6 @@
 # Deploy the cluster to EC2
 
-An `eld-app-v*.*.*` tag publishes `ghcr.io/eldnetwork/eld-chain:<tag>` through [`.github/workflows/eld-app-image.yml`](.github/workflows/eld-app-image.yml). That does not deploy.
+The node process is the `eld-tendermint` image (`TM_RS_IMAGE` in `deploy/.env`). Copying files to the host does not start it.
 
 Copy `deploy/docker/remote/cluster` to `~/cluster` on the host. SSH settings and image tags come from `deploy/.env`.
 
@@ -12,7 +12,7 @@ Copy `deploy/docker/remote/cluster` to `~/cluster` on the host. SSH settings and
 Start and stop SSH to the host and run Compose in `~/cluster`:
 
 ```sh
-./deploy/scripts/docker/remote/cluster/cluster-start-without-history.ghcr.tm-rs.sh
-./deploy/scripts/docker/remote/cluster/cluster-start-without-history.ghcr.tm-rs.sh --with-faucet --with-analytics
-./deploy/scripts/docker/remote/cluster/cluster-stop.ghcr.tm-rs.sh
+./deploy/scripts/docker/remote/cluster/cluster-start-without-history-ghcr-unified.sh
+./deploy/scripts/docker/remote/cluster/cluster-start-without-history-ghcr-unified.sh --with-faucet --with-analytics
+./deploy/scripts/docker/remote/cluster/cluster-stop-ghcr-unified.sh
 ```

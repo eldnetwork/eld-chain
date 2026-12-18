@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Wipe deploy-tm-rs volumes and start the 4-node rust-Tendermint compose from genesis.
-# Uses the same host config as compose.yaml. Does not touch project `deploy` volumes.
-# App image is local eld-app:${NODE_APP_VERSION_TAG}. Rust Tendermint is TM_RS_IMAGE
-# (GHCR full reference, including the version tag) from deploy/.env.
+# Wipe deploy-tm-rs volumes and start the 4-node compose from genesis.
+# The image is TM_RS_IMAGE from deploy/.env. Compose pulls it.
+# Does not touch project `deploy` volumes.
+# Each node is one process. The ABCI app runs inside eld-tendermint.
 #
 # Optional flags (combinable):
 #   --with-faucet      enable the faucet Compose profile
@@ -13,8 +13,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=deploy/scripts/_env.sh
 source "${SCRIPT_DIR}/../../../_env.sh"
 require_env ELD_SNAPSHOT_QUERY_TOKEN
-COMPOSE_FILE="$DEPLOY_DIR/docker/local/cluster/compose.tm-rs.yaml"
 require_env TM_RS_IMAGE
+COMPOSE_FILE="$DEPLOY_DIR/docker/local/cluster/compose.tm-rs.yaml"
 
 FAUCET_PROFILE=()
 ANALYTICS_PROFILE=()
@@ -34,7 +34,6 @@ for arg in "$@"; do
       ;;
     --with-analytics)
       ANALYTICS_PROFILE=(--profile analytics)
-      # Local Dockerfile image; build so `up` does not require a prior manual build.
       UP_ARGS=(-d --build)
       ;;
     *)
@@ -46,22 +45,24 @@ for arg in "$@"; do
 done
 
 compose() {
-  # Bash 3.2 + set -u treats an empty "${arr[@]}" as unbound.
   docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" \
     ${FAUCET_PROFILE[@]+"${FAUCET_PROFILE[@]}"} \
     ${ANALYTICS_PROFILE[@]+"${ANALYTICS_PROFILE[@]}"} \
     "$@"
 }
 
-echo "Starting 4-node compose without history using ${ELD_APP_IMAGE} and ${TM_RS_IMAGE}"
+echo "Starting 4-node compose without history using ${TM_RS_IMAGE}"
 compose down --volumes --remove-orphans
+unset COMPOSE_PROFILES
 
 for i in 1 2 3 4; do
   echo "eld-tendermint unsafe-reset-all on tendermint-${i}"
   compose run --rm --no-deps "tendermint-${i}" \
     eld-tendermint unsafe-reset-all --home /tendermint-rs/.tendermint
+  compose run --rm --no-deps --user root --entrypoint chown "tendermint-${i}" \
+    1000:1000 /app/data
 done
 
 compose up "${UP_ARGS[@]}"
 
-echo "Started 4-node rust-Tendermint compose with fresh state (history wiped)."
+echo "Started 4-node compose with fresh state (history wiped)."

@@ -75,7 +75,6 @@ require_env() {
 }
 
 require_env ELD_SNAPSHOT_QUERY_TOKEN
-require_env NODE_APP_VERSION_TAG_GHCR
 require_env TM_RS_IMAGE
 
 FAUCET_PROFILE=()
@@ -114,7 +113,7 @@ compose() {
     "$@" </dev/null
 }
 
-echo "Starting 4-node compose on ${HOSTNAME} without history using ghcr.io/eldnetwork/eld-chain:${NODE_APP_VERSION_TAG_GHCR} and ${TM_RS_IMAGE}"
+echo "Starting 4-node compose on ${HOSTNAME} without history using ${TM_RS_IMAGE}"
 if [[ ${#ANALYTICS_PROFILE[@]} -gt 0 ]]; then
   echo "Analytics image ghcr.io/eldnetwork/eld-analytics:${ANALYTICS_TAG_GHCR}"
 fi
