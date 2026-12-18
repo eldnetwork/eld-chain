@@ -9,11 +9,6 @@ use crate::config::FeeConfig;
 use crate::node_identity::LocalNodeIdentity;
 use crate::storage::hybrid_storage::HybridStorage;
 use crate::storage::rocksdb::RocksDBStorage;
-use abci::async_api::{Consensus, Mempool};
-use abci::types::{
-    Header, PublicKey as AbciPublicKey, RequestBeginBlock, RequestCheckTx, RequestCommit,
-    RequestDeliverTx, RequestEndBlock, ValidatorUpdate,
-};
 use ed25519_dalek::SigningKey;
 use eld_app_client::config::ClientConfig;
 use eld_app_common::account::Account;
@@ -26,7 +21,14 @@ use eld_app_common::nonce::Nonce;
 use eld_app_common::protocol_constants::ProtocolHandle;
 use eld_app_common::tx::{Payload, TransferTx, Tx, TxPublicKey, TxSig};
 use eld_app_common::validation::safe_deserialize_account_data;
+use eld_tendermint_proto::abci::{
+    RequestBeginBlock, RequestCheckTx, RequestCommit, RequestDeliverTx, RequestEndBlock,
+    ValidatorUpdate,
+};
 use eld_tendermint_proto::constants::BLOCKS_PER_EPOCH;
+use eld_tendermint_proto::crypto::public_key::Sum;
+use eld_tendermint_proto::crypto::PublicKey as AbciPublicKey;
+use eld_tendermint_proto::types::Header;
 use std::sync::{Arc, Mutex, RwLock};
 use tempfile::TempDir;
 
@@ -111,7 +113,9 @@ async fn test_deliver_tx_invalid_utf8() {
     let consensus = mock_consensus_connection();
     let invalid_tx = vec![0xFF, 0xFF]; // Invalid UTF-8
     let response = consensus
-        .deliver_tx(RequestDeliverTx { tx: invalid_tx })
+        .deliver_tx(RequestDeliverTx {
+            tx: invalid_tx.into(),
+        })
         .await;
     assert_eq!(response.code, 62); // response_deliver_tx_error_invalid_utf8_encoding
     assert!(response.log.contains("Invalid UTF-8 encoding"));
@@ -122,7 +126,9 @@ async fn test_deliver_tx_invalid_hex() {
     let consensus = mock_consensus_connection();
     let invalid_hex = String::from("invalid_hex").into_bytes();
     let response = consensus
-        .deliver_tx(RequestDeliverTx { tx: invalid_hex })
+        .deliver_tx(RequestDeliverTx {
+            tx: invalid_hex.into(),
+        })
         .await;
     assert_eq!(response.code, 71); // response_deliver_tx_error_hex_validation_failed (now happens before hex decoding)
     assert!(response.log.contains("Hex validation failed"));
@@ -135,7 +141,7 @@ async fn test_deliver_tx_hex_validation_failed() {
     let odd_length_hex = "aaa"; // 3 characters - odd length
     let response = consensus
         .deliver_tx(RequestDeliverTx {
-            tx: odd_length_hex.as_bytes().to_vec(),
+            tx: odd_length_hex.as_bytes().to_vec().into(),
         })
         .await;
     assert_eq!(response.code, 71); // response_deliver_tx_error_hex_validation_failed
@@ -150,7 +156,7 @@ async fn test_deliver_tx_transaction_structure_invalid() {
     let hex_encoded = hex::encode(invalid_tx_json.as_bytes());
     let response = consensus
         .deliver_tx(RequestDeliverTx {
-            tx: hex_encoded.into_bytes(),
+            tx: hex_encoded.into_bytes().into(),
         })
         .await;
     assert_eq!(response.code, 73); // response_deliver_tx_error_transaction_structure_invalid
@@ -167,7 +173,7 @@ async fn test_deliver_tx_deeply_nested_json() {
     let hex_encoded = hex::encode(deeply_nested.as_bytes());
 
     let request = RequestDeliverTx {
-        tx: hex_encoded.as_bytes().to_vec(),
+        tx: hex_encoded.as_bytes().to_vec().into(),
     };
 
     let response = consensus_connection.deliver_tx(request).await;
@@ -243,8 +249,10 @@ fn signed_add_namespace_tx(
 }
 
 #[cfg(test)]
-fn hex_encode_tx(tx: &Tx) -> Vec<u8> {
-    hex::encode(serde_json::to_string(tx).expect("serialize tx")).into_bytes()
+fn hex_encode_tx(tx: &Tx) -> bytes::Bytes {
+    hex::encode(serde_json::to_string(tx).expect("serialize tx"))
+        .into_bytes()
+        .into()
 }
 
 #[tokio::test]
@@ -416,9 +424,10 @@ async fn test_add_namespace_duplicate_slug_next_block_rejected() {
 #[allow(clippy::needless_update)]
 async fn init_chain_stages_validator_accounts_until_first_commit() {
     use crate::storage::traits::CADOStorage;
-    use abci::async_api::Consensus;
-    use abci::types::{RequestBeginBlock, RequestCommit, RequestEndBlock, RequestInitChain, Sum};
     use eld_app_common::cado::{CadoPath, CadoPathKey, CadoType};
+    use eld_tendermint_proto::abci::{
+        RequestBeginBlock, RequestCommit, RequestEndBlock, RequestInitChain,
+    };
 
     let consensus = mock_consensus_connection();
     let storage = consensus.storage.clone();
@@ -520,7 +529,6 @@ async fn init_chain_stages_validator_accounts_until_first_commit() {
 
 #[tokio::test]
 async fn end_block_frontier_stays_below_live_pin_then_reaches_height_once_expired() {
-    use abci::async_api::Consensus;
     use eld_app_common::pinboard::PinboardMessageMetadata;
 
     let consensus = mock_consensus_connection();
@@ -611,7 +619,6 @@ async fn end_block_frontier_stays_below_live_pin_then_reaches_height_once_expire
 
 #[tokio::test]
 async fn end_block_reports_frontier_only_at_epoch_boundary() {
-    use abci::async_api::Consensus;
     use eld_app_common::pinboard::PinboardMessageMetadata;
 
     let consensus = mock_consensus_connection();
@@ -920,7 +927,7 @@ fn snapshot_height() -> i64 {
 #[allow(clippy::needless_update)]
 async fn begin_deliver_end_commit(
     consensus: &ConsensusConnection<HybridStorage>,
-    tx_bytes: Vec<u8>,
+    tx_bytes: bytes::Bytes,
 ) {
     let height = snapshot_height();
     consensus
