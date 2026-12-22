@@ -1,4 +1,4 @@
-!/usr/bin/env bash
+#!/usr/bin/env bash
 # Print disk usage of Eld node data directories on the EC2 host.
 # Host, user, key, and port come from deploy/.env.
 set -euo pipefail

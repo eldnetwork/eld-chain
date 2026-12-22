@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Probe Eld node 1: Tendermint RPC (host 26657) and node_app REST (host 9001).
+# Probe Eld node 1: Tendermint RPC (host 26657) and the node REST API (host 9001).
 set -euo pipefail
 
 TM_RPC="${TM_RPC:-http://127.0.0.1:26657}"
@@ -41,6 +41,6 @@ fetch() {
 }
 
 fetch "Tendermint RPC (node 1)" "${TM_RPC%/}/status"
-fetch "node_app REST (node 1)" "${APP_API%/}/node_identity"
+fetch "node REST (node 1)" "${APP_API%/}/node_identity"
 
 printf '\nOK: both APIs returned data.\n'

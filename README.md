@@ -10,7 +10,7 @@
 
 Eld is an L1 for ephemeral, content-addressed storage: data is accessed by content-address key, kept only for a TTL, then expires by protocol.
 
-This repository is the chain implementation — the command-line client (eld-cli), the faucet (eld-faucet), and the Tendermint ABCI node (eld-node). Off-chain HTTP helpers live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client); protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). It is not the website, docs site, or explorer.
+This repository is the chain implementation — the command-line client (eld-cli) and the faucet (eld-faucet). The node is one `eld-tendermint` process in sibling [`eld-tendermint-rs`](https://github.com/eldnetwork/eld-tendermint-rs). Off-chain HTTP helpers live in sibling [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client); protocol types live in sibling [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common). It is not the website, docs site, or explorer.
 
 | Want | Go here |
 | --- | --- |
@@ -36,12 +36,13 @@ cp deploy/.env.example deploy/.env   # set image tags
 Next, create local wallets + Tendermint/P2P keys (gitignored). See `deploy/README.md`.
 
 ### Run nodes
-Using published images, single tendermint + node-app pair, fresh genesis
+Using the published Tendermint image, one node, fresh genesis:
+
 ```
 ./deploy/scripts/docker/local/single/single-start-without-history.ghcr.sh
 ```
 
-eld-app-1 is then on `REST 9001` and Tendermint-1 `RPC 26657`. 
+The node REST API is on `9001` and Tendermint RPC is on `26657`.
 Stop with `./deploy/scripts/docker/local/single/single-stop.sh`. 
 
 To build images locally or run the 4-node cluster, use the scripts mentioned in `deploy/README.md`.
@@ -63,7 +64,7 @@ The first command that needs a node asks for the node address and writes `eld-cl
 
 ## This repository
 
-The command-line client (`eld-cli`), faucet (`eld-faucet`), and ABCI node (`eld-node`) for the Eld blockchain. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
+The command-line client (`eld-cli`) and faucet (`eld-faucet`) for the Eld blockchain. The node process is sibling `eld-tendermint`. Off-chain HTTP helpers live in sibling `eld-app-client`; protocol types live in sibling `eld-app-common`.
 
 Crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHANGELOG.md` and `TYPE_DESIGN.md`. Crates here are not published yet (`publish = false`).
 
@@ -73,10 +74,9 @@ Crates ship `LICENSE`, `README.md`, `NOTICE`, and (where relevant) `CHANGELOG.md
 |---|---|---|
 | [`cli/`](cli/README.md) | `eld-cli` | Command-line client over `ChainClient` |
 | [`faucet/`](faucet/README.md) | `eld-faucet` | HTTP faucet that signs test-fund transfers from a local wallet |
-| [`node_app/`](node_app/README.md) | `eld-node` | ABCI application (Tendermint, RocksDB, libp2p, Axum REST) |
 | [`analytics/`](analytics/README.md) | `eld-analytics` | Disk / RPC metrics helper |
 
-Sibling libraries: [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) (`eld_app_client`), [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (`eld_app_common`). `eld-cli`, `eld-faucet`, and `eld-node` are binary crates, not libraries.
+Sibling libraries: [`eld-app-client`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-client) (`eld_app_client`), [`eld-app-common`](https://github.com/eldnetwork/eld-tendermint-rs/tree/main/crates/app-common) (`eld_app_common`). The node is [`eld-tendermint`](https://github.com/eldnetwork/eld-tendermint-rs). `eld-cli`, `eld-faucet`, and `eld-analytics` are binary crates, not libraries.
 
 
 ## Architecture
@@ -96,7 +96,7 @@ Config loaders return `Result`; binaries can exit after they see an error.
 
 [`eld-faucet`](faucet/README.md) is the HTTP faucet binary. It signs transfers with `ChainClient` and a local wallet file.
 
-[`eld-node`](node_app/README.md) is the ABCI application. Runtime data (`data/`, `tx_responses/`), wallets, and P2P key files are not shipped in git. Compose mounts them from [`deploy/docker/local/`](deploy/docker/local/).
+The node is one `eld-tendermint` process per machine. It runs consensus and the ABCI app together. Wallets and node keys are not shipped in git. Compose mounts them from [`deploy/docker/local/`](deploy/docker/local/).
 
 **Supported runtimes: Docker Compose (single or 4-node). Bare-metal binary is not supported.**
 
@@ -109,7 +109,7 @@ v0 uses two codecs. This is the current client/node map, not a frozen spec.
 | Codec | Edges |
 |---|---|
 | **serde_json** | Transaction body and Ed25519 signing (`serde_json` of the tx with an empty sig, then append `chain_id`). Mempool and block bytes are UTF-8 hex of that JSON. Same codec for Tendermint / app / faucet HTTP, CLI config, wallets, and on-disk slot maps. `Coin` amounts are decimal strings on this path. |
-| **bincode** | CADO payload bytes (`Account`, staking accounts, `EpochRecord`, `NamespaceRecord`, CADO envelope). The node also uses bincode for GossipSub `SyncMsg` and persisted pinboard metadata. |
+| **bincode** | CADO payload bytes (`Account`, staking accounts, `EpochRecord`, `NamespaceRecord`, CADO envelope) and persisted pinboard metadata. |
 
 A later canonical transaction encoding would be a breaking change.
 

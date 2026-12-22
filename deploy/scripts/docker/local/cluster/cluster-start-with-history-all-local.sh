@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Restart the 4-node compose from compose-all-local.yaml, keeping named volumes
 # (chain / Tendermint history). Does not run unsafe-reset-all. Images are the
-# local tags from cluster-build-all-local.sh (eld-app:latest and
-# eld-tendermint-rs:latest). Does not build or pull. Does not touch project
+# local tag from cluster-build-all-local.sh (eld-tendermint-rs:latest).
+# Does not build or pull. Does not touch project
 # `deploy` or `deploy-tm-rs` volumes.
 # Stop any other local cluster first: container names and host ports match.
 set -euo pipefail
@@ -19,7 +19,7 @@ if [[ -n "${1:-}" ]]; then
   exit 1
 fi
 
-for image in eld-app:latest eld-tendermint-rs:latest; do
+for image in eld-tendermint-rs:latest; do
   if ! docker image inspect "$image" >/dev/null 2>&1; then
     echo "Missing local image ${image}." >&2
     echo "Build it first: ${SCRIPT_DIR}/cluster-build-all-local.sh" >&2
@@ -31,7 +31,7 @@ compose() {
   docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" "$@"
 }
 
-echo "Starting 4-node local compose with history using eld-app:latest and eld-tendermint-rs:latest"
+echo "Starting 4-node local compose with history using eld-tendermint-rs:latest"
 compose down --remove-orphans
 compose up -d
 

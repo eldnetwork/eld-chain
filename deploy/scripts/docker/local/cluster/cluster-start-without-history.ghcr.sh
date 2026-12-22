@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Wipe named volumes and start the local 4-node compose from genesis.
-# After a volume wipe, each Tendermint data dir is empty, so
-# priv_validator_state.json is missing until unsafe_reset_all recreates it.
-# Eld and Tendermint images are pulled from GHCR. Does not build locally.
+# Wipe project `deploy` volumes and start the local 4-node compose from genesis.
+# The image is TM_RS_IMAGE from deploy/.env. Compose pulls it. Does not build locally.
+# Each node is one process. The ABCI app runs inside eld-tendermint.
+#
+# Optional: --with-faucet
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=deploy/scripts/_env.sh
 source "${SCRIPT_DIR}/../../../_env.sh"
 require_env ELD_SNAPSHOT_QUERY_TOKEN
+require_env TM_RS_IMAGE
 COMPOSE_FILE="$DEPLOY_DIR/docker/local/cluster/compose.ghcr.yaml"
 
 FAUCET_PROFILE=()
@@ -21,20 +23,26 @@ if [[ "${1:-}" == "--with-faucet" ]]; then
     exit 1
   fi
   FAUCET_PROFILE=(--profile faucet)
+elif [[ -n "${1:-}" ]]; then
+  echo "Unknown option: $1" >&2
+  echo "Usage: $0 [--with-faucet]" >&2
+  exit 1
 fi
 
 compose() {
-  # Bash 3.2 + set -u treats an empty "${arr[@]}" as unbound.
   docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" ${FAUCET_PROFILE[@]+"${FAUCET_PROFILE[@]}"} "$@"
 }
 
-echo "Starting 4-node compose without history using ghcr.io/eldnetwork/eld-chain:${NODE_APP_VERSION_TAG_GHCR} and ghcr.io/eldnetwork/eld-tendermint:${TENDERMINT_VERSION_TAG_GHCR}"
+echo "Starting 4-node compose without history using ${TM_RS_IMAGE}"
 compose down --volumes --remove-orphans
+unset COMPOSE_PROFILES
 
 for i in 1 2 3 4; do
-  echo "tendermint unsafe_reset_all on tendermint-${i}"
+  echo "eld-tendermint unsafe-reset-all on tendermint-${i}"
   compose run --rm --no-deps "tendermint-${i}" \
-    tendermint unsafe_reset_all --home /tendermint/.tendermint
+    eld-tendermint unsafe-reset-all --home /tendermint-rs/.tendermint
+  compose run --rm --no-deps --user root --entrypoint chown "tendermint-${i}" \
+    1000:1000 /app/data
 done
 
 compose up -d

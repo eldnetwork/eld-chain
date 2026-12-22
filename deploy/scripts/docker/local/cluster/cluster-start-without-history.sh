@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Wipe named volumes and start the local 4-node compose from genesis.
-# After a volume wipe, each Tendermint data dir is empty, so
-# priv_validator_state.json is missing until unsafe_reset_all recreates it.
-# Image tags come from deploy/.env (or DEPLOY_ENV_FILE). Does not rebuild images.
+# Wipe project `deploy` volumes and start the 4-node compose from genesis.
+# The image is the local tag eld-tendermint-rs:latest. Does not pull.
+# Each node is one process. The ABCI app runs inside eld-tendermint.
+#
+# Optional: --with-faucet
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,20 +22,32 @@ if [[ "${1:-}" == "--with-faucet" ]]; then
     exit 1
   fi
   FAUCET_PROFILE=(--profile faucet)
+elif [[ -n "${1:-}" ]]; then
+  echo "Unknown option: $1" >&2
+  echo "Usage: $0 [--with-faucet]" >&2
+  exit 1
+fi
+
+if ! docker image inspect eld-tendermint-rs:latest >/dev/null 2>&1; then
+  echo "Missing local image eld-tendermint-rs:latest." >&2
+  echo "Build it first: ${SCRIPT_DIR}/cluster-build-all-local.sh" >&2
+  exit 1
 fi
 
 compose() {
-  # Bash 3.2 + set -u treats an empty "${arr[@]}" as unbound.
   docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" ${FAUCET_PROFILE[@]+"${FAUCET_PROFILE[@]}"} "$@"
 }
 
-echo "Starting 4-node compose without history using ${ELD_APP_IMAGE} and ${ELD_TM_IMAGE}"
+echo "Starting 4-node compose without history using eld-tendermint-rs:latest"
 compose down --volumes --remove-orphans
+unset COMPOSE_PROFILES
 
 for i in 1 2 3 4; do
-  echo "tendermint unsafe_reset_all on tendermint-${i}"
+  echo "eld-tendermint unsafe-reset-all on tendermint-${i}"
   compose run --rm --no-deps "tendermint-${i}" \
-    tendermint unsafe_reset_all --home /tendermint/.tendermint
+    eld-tendermint unsafe-reset-all --home /tendermint-rs/.tendermint
+  compose run --rm --no-deps --user root --entrypoint chown "tendermint-${i}" \
+    1000:1000 /app/data
 done
 
 compose up -d

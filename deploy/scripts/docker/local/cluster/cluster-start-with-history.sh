@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Restart the local 4-node compose, keeping named volumes (chain / Tendermint history).
-# Does not run unsafe_reset_all — that would wipe validator state.
-# Image tags come from deploy/.env (or DEPLOY_ENV_FILE). Does not rebuild images.
+# Does not run unsafe-reset-all. The image is eld-tendermint-rs:latest. Does not pull.
+# Each node is one process. The ABCI app runs inside eld-tendermint.
+#
+# Optional: --with-faucet
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,14 +22,23 @@ if [[ "${1:-}" == "--with-faucet" ]]; then
     exit 1
   fi
   FAUCET_PROFILE=(--profile faucet)
+elif [[ -n "${1:-}" ]]; then
+  echo "Unknown option: $1" >&2
+  echo "Usage: $0 [--with-faucet]" >&2
+  exit 1
+fi
+
+if ! docker image inspect eld-tendermint-rs:latest >/dev/null 2>&1; then
+  echo "Missing local image eld-tendermint-rs:latest." >&2
+  echo "Build it first: ${SCRIPT_DIR}/cluster-build-all-local.sh" >&2
+  exit 1
 fi
 
 compose() {
-  # Bash 3.2 + set -u treats an empty "${arr[@]}" as unbound.
   docker compose -f "$COMPOSE_FILE" --env-file "$DEPLOY_ENV_FILE" ${FAUCET_PROFILE[@]+"${FAUCET_PROFILE[@]}"} "$@"
 }
 
-echo "Starting 4-node compose with history using ${ELD_APP_IMAGE} and ${ELD_TM_IMAGE}"
+echo "Starting 4-node compose with history using eld-tendermint-rs:latest"
 compose down --remove-orphans
 compose up -d
 

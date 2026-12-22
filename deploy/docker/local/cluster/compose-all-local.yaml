@@ -1,9 +1,10 @@
 # 4-node compose: one eld-tendermint-rs process per node.
 # Build with cluster-build-all-local.sh. Images are never pulled.
-# Same host config as compose.yaml (./nodes/N/{app,tendermint} and ./wallets/wallets.json).
+# nodes/N/tendermint holds Tendermint config and the app's config.json and
+# consensus_config.json. That directory is mounted at the Tendermint config path
+# and at /app/config. Wallets are ./wallets/wallets.json.
 # Tendermint home is /tendermint-rs/.tendermint. The data volume is that home dir.
 # unsafe-reset-all deletes data/, which fails when data/ itself is the mount point.
-# Config stays a bind mount on config/.
 # Project name is deploy-local so volumes stay off `deploy` and `deploy-tm-rs`.
 # Container names and host ports match the other cluster composes; stop those stacks first.
 # The ABCI app runs inside each tendermint process. Peer ports stay.
@@ -20,8 +21,8 @@ x-tm-env: &tm-env
 x-tendermint: &tendermint-common
   image: eld-tendermint-rs:latest
   pull_policy: never
-  # eld-node reads config/config.json and wallets/wallets.json from the
-  # working directory. The image workdir is /tendermint-rs. /app matches eld-app.
+  # The process reads config/config.json and wallets/wallets.json from the
+  # working directory. The image workdir is /tendermint-rs, so Compose sets /app.
   working_dir: /app
   restart: unless-stopped
   logging:
@@ -46,7 +47,7 @@ services:
       - tendermint-data-1:/tendermint-rs/.tendermint
       - ./nodes/1/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-1:/app/data
-      - ./nodes/1/app:/app/config:ro
+      - ./nodes/1/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -64,7 +65,7 @@ services:
       - tendermint-data-2:/tendermint-rs/.tendermint
       - ./nodes/2/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-2:/app/data
-      - ./nodes/2/app:/app/config:ro
+      - ./nodes/2/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -82,7 +83,7 @@ services:
       - tendermint-data-3:/tendermint-rs/.tendermint
       - ./nodes/3/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-3:/app/data
-      - ./nodes/3/app:/app/config:ro
+      - ./nodes/3/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env
@@ -100,7 +101,7 @@ services:
       - tendermint-data-4:/tendermint-rs/.tendermint
       - ./nodes/4/tendermint:/tendermint-rs/.tendermint/config
       - eld-data-4:/app/data
-      - ./nodes/4/app:/app/config:ro
+      - ./nodes/4/tendermint:/app/config:ro
       - ./wallets/wallets.json:/app/wallets/wallets.json:ro
     environment:
       <<: *tm-env

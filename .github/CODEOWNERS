@@ -1,11 +1,4 @@
 # Last matching pattern wins.
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-security/customizing-your-repository/about-code-owners
 
-# Wallet modules in the node. Shared wallet-file helpers live in sibling eld-app-client.
-/node_app/src/wallet/ @GunnarKarlsson
-
-# Capacity modules in the node. Shared capacity types live in sibling eld-app-common.
-/node_app/src/capacity/ @GunnarKarlsson
-/node_app/src/runtime/capacity.rs @GunnarKarlsson
-
 /deploy/ @GunnarKarlsson
