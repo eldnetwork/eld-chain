@@ -15,10 +15,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
 COPY analytics ./analytics
-# Workspace [patch.crates-io] replaces tendermint-proto 0.23.7 and abci-rs 0.11.3
-# with these trees.
-COPY vendor/tendermint-proto ./vendor/tendermint-proto
-COPY vendor/abci-rs ./vendor/abci-rs
 COPY --from=eld_tm . /eld-tendermint-rs
 # Cargo loads every workspace member. Drop members that were not copied.
 RUN sed -i 's/, "cli"//g; s/, "faucet"//g' Cargo.toml \

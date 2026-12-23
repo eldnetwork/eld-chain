@@ -5,6 +5,8 @@ version = 4
 [[package]]
 name = "abci-rs"
 version = "0.11.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69ceec74d04406715a8ad6ac2260d1b9528597026fc01c40a807776411f827f0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -3186,6 +3188,8 @@ dependencies = [
 [[package]]
 name = "tendermint-proto"
 version = "0.23.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b71f925d74903f4abbdc4af0110635a307b3cb05b175fdff4a7247c14a4d0874"
 dependencies = [
  "bytes",
  "flex-error",

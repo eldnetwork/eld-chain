@@ -11,6 +11,7 @@ Crates are unpublished (`publish = false`).
 
 ### Removed
 
+- Vendored `abci-rs` and `tendermint-proto` 0.23.7, and the `[patch.crates-io]` lines that selected them. This workspace has no ABCI app; the client only needs the crates.io event types. The Eld ABCI patches stay in sibling `eld-tendermint-rs`.
 - `node_app` (`eld-node`). The only node process is the unified `eld-tendermint` binary. App-state and consensus unit tests now live in sibling `eld-abci-app`. Compose runs that one process per node.
 
 ### Added
