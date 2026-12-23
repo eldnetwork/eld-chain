@@ -33,6 +33,7 @@ Crates are unpublished (`publish = false`).
 
 ### Changed
 
+- GitHub Actions checks out sibling `eld-tendermint-rs` at `v0.34.24-eld-tm-rs.28`, which includes `eld-app-common` and `eld-app-client`. The previous pin (`v0.34.24-eld-tm-rs.22`) did not have those crates, so CI failed while placing the checkout.
 - Cluster start scripts that used to launch Tendermint plus a separate ABCI app now start only `eld-tendermint`, whether the image is built locally or pulled as `TM_RS_IMAGE`.
 - `eld-node` builds the ABCI connections with `eld-abci-app`'s `build_abci_connections` and still listens on the ABCI port. Startup (persisted state, genesis account cache, shared app state) is unchanged.
 - Default `RUST_LOG` / compose filters include `eld_abci_app=info` so indexer sync/prune worker logs stay visible after that code moved out of `eld-node`.
